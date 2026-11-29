@@ -147,7 +147,7 @@ function atualizarLinkAtivo() {
 // Header que se adapta ao fundo: quando uma seção escura passa por trás, o vidro
 // escurece e o texto fica branco (como as barras do iOS)
 
-const SECOES_ESCURAS = '.hero, .brand, .galeria, .depoimentos, .domingo, footer, .pag-galeria-hero, .fundacao-hero';
+const SECOES_ESCURAS = '.hero, .brand, .galeria, .depoimentos, .domingo, footer, .pag-galeria-hero, .album-fundacao';
 
 // Fallback (navegador sem IntersectionObserver): olha o que está atrás do centro do header.
 // É um hit-test com layout forçado, caro demais para rodar a cada quadro da rolagem
@@ -514,8 +514,14 @@ async function gerarImagemVersiculo(versiculo) {
 // Lightbox da galeria
 
 (function lightbox() {
-    const imagens = [...document.querySelectorAll('.galeria-item img, .pag-galeria-grid img, .linha-tempo-fotos img')];
+    const imagens = [...document.querySelectorAll('.galeria-item img, .album-fotos img, .linha-tempo-fotos img')];
     if (!imagens.length) return;
+
+    // Na página da galeria as fotos estão em álbuns (data-album): o visualizador mostra
+    // o nome do álbum, "3 de 6" e a legenda, e ganha o modo apresentação
+    const albumDe = (img) => img.closest('[data-album]');
+    const temAlbuns = imagens.some(albumDe);
+    const INTERVALO = 4500;
 
     const overlay = document.createElement('div');
     overlay.className = 'lightbox';
@@ -525,19 +531,26 @@ async function gerarImagemVersiculo(versiculo) {
     overlay.setAttribute('aria-label', 'Visualizador de fotos');
     overlay.innerHTML = `
         <button type="button" class="lightbox-fechar" aria-label="Fechar"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+        ${temAlbuns ? `<button type="button" class="lightbox-play" aria-pressed="false"><i class="fa-solid fa-play" aria-hidden="true"></i><span>Apresentação</span></button>
+        <div class="lightbox-progresso" aria-hidden="true"><span></span></div>` : ''}
         <button type="button" class="lightbox-nav lightbox-anterior" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
         <figure>
             <img alt="">
+            <figcaption hidden><span class="lightbox-album"></span> <span class="lightbox-contador"></span><span class="lightbox-legenda"></span></figcaption>
         </figure>
         <p class="sr-only" aria-live="polite"></p>
         <button type="button" class="lightbox-nav lightbox-proxima" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>`;
     document.body.appendChild(overlay);
 
     const foto = overlay.querySelector('figure img');
+    const legenda = overlay.querySelector('figcaption');
     const posicao = overlay.querySelector('[aria-live]');
     const botaoFechar = overlay.querySelector('.lightbox-fechar');
+    const botaoPlay = overlay.querySelector('.lightbox-play');
+    const progresso = overlay.querySelector('.lightbox-progresso');
     let atual = 0;
     let abertoPor = null;
+    let timer = null;
 
     const mostrar = (i) => {
         atual = (i + imagens.length) % imagens.length;
@@ -545,7 +558,20 @@ async function gerarImagemVersiculo(versiculo) {
         // img.src é sempre a foto grande; currentSrc seria a miniatura escolhida pelo srcset
         foto.src = img.src;
         foto.alt = img.alt;
-        posicao.textContent = `Foto ${atual + 1} de ${imagens.length}: ${img.alt}`;
+
+        const album = albumDe(img);
+        if (album) {
+            const doAlbum = imagens.filter(outra => albumDe(outra) === album);
+            const n = doAlbum.indexOf(img) + 1;
+            legenda.querySelector('.lightbox-album').textContent = album.dataset.album;
+            legenda.querySelector('.lightbox-contador').textContent = `${n} de ${doAlbum.length}`;
+            legenda.querySelector('.lightbox-legenda').textContent = img.alt;
+            posicao.textContent = `${album.dataset.album}, foto ${n} de ${doAlbum.length}: ${img.alt}`;
+        } else {
+            posicao.textContent = `Foto ${atual + 1} de ${imagens.length}: ${img.alt}`;
+        }
+        legenda.hidden = !album;
+
         foto.classList.remove('trocando');
         if (!overlay.hidden) {
             void foto.offsetWidth; // força o navegador a reiniciar a animação de troca
@@ -554,18 +580,43 @@ async function gerarImagemVersiculo(versiculo) {
         [atual + 1, atual - 1].forEach(n => {
             new Image().src = imagens[(n + imagens.length) % imagens.length].src;
         });
+        if (timer) agendar();
     };
 
-    const abrir = (i, origem) => {
+    // Modo apresentação: passa sozinho a cada INTERVALO, atravessando os álbuns.
+    // Qualquer troca manual recomeça a contagem (mostrar chama agendar de novo)
+    const agendar = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => mostrar(atual + 1), INTERVALO);
+        progresso.classList.remove('andando');
+        void progresso.offsetWidth;
+        progresso.classList.add('andando');
+    };
+
+    const tocar = (ligar) => {
+        if (!botaoPlay) return;
+        clearTimeout(timer);
+        timer = null;
+        progresso.classList.remove('andando');
+        botaoPlay.setAttribute('aria-pressed', String(ligar));
+        botaoPlay.querySelector('i').className = `fa-solid fa-${ligar ? 'pause' : 'play'}`;
+        botaoPlay.querySelector('span').textContent = ligar ? 'Pausar' : 'Apresentação';
+        overlay.classList.toggle('tocando', ligar);
+        if (ligar) agendar();
+    };
+
+    const abrir = (i, origem, apresentacao = false) => {
         abertoPor = origem;
-        mostrar(i);
         overlay.hidden = false;
+        mostrar(i);
         // overflow no <html>: com o overflow-x: clip do html, o do body não trava a rolagem
         document.documentElement.classList.add('lightbox-aberto');
-        botaoFechar.focus();
+        tocar(apresentacao);
+        (apresentacao ? botaoPlay : botaoFechar).focus();
     };
 
     const fechar = () => {
+        tocar(false);
         overlay.hidden = true;
         document.documentElement.classList.remove('lightbox-aberto');
         if (abertoPor) abertoPor.focus();
@@ -585,11 +636,25 @@ async function gerarImagemVersiculo(versiculo) {
         });
     });
 
+    // "Ver em apresentação" de cada álbum: abre na primeira foto dele, já tocando
+    document.querySelectorAll('[data-apresentar]').forEach(botao => {
+        botao.addEventListener('click', () => {
+            const inicio = imagens.findIndex(img => albumDe(img) === botao.closest('[data-album]'));
+            if (inicio >= 0) abrir(inicio, botao, true);
+        });
+    });
+
     botaoFechar.addEventListener('click', fechar);
+    if (botaoPlay) botaoPlay.addEventListener('click', () => tocar(!timer));
     overlay.querySelector('.lightbox-anterior').addEventListener('click', () => mostrar(atual - 1));
     overlay.querySelector('.lightbox-proxima').addEventListener('click', () => mostrar(atual + 1));
     overlay.addEventListener('click', (e) => {
         if (e.target === overlay || e.target.tagName === 'FIGURE') fechar();
+    });
+
+    // Aba escondida (trocou de app, bloqueou a tela): pausa a apresentação
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden && timer) tocar(false);
     });
 
     document.addEventListener('keydown', (e) => {
@@ -612,6 +677,35 @@ async function gerarImagemVersiculo(versiculo) {
         const dx = e.changedTouches[0].clientX - inicioX;
         if (Math.abs(dx) > 50) mostrar(atual + (dx < 0 ? 1 : -1));
     }, { passive: true });
+})();
+
+// Índice de álbuns (galeria): acende o álbum que está no meio da tela e rola a
+// faixa de botões para ele continuar visível no celular
+
+(function indiceAlbuns() {
+    const indice = document.querySelector('.albuns-indice');
+    if (!indice || !temObserver) return;
+    const faixa = indice.querySelector('ul');
+    const links = new Map([...indice.querySelectorAll('a')].map(a => [a.hash.slice(1), a]));
+
+    const acender = (id) => {
+        links.forEach((a, chave) => {
+            if (chave === id) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+        });
+        const ativo = links.get(id);
+        if (!ativo) return;
+        const alvo = ativo.offsetLeft - (faixa.clientWidth - ativo.offsetWidth) / 2;
+        faixa.scrollTo({ left: alvo, behavior: reduzirMovimento ? 'auto' : 'smooth' });
+    };
+
+    const observador = new IntersectionObserver((entradas) => {
+        entradas.forEach(entrada => { if (entrada.isIntersecting) acender(entrada.target.id); });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach((_, id) => {
+        const album = document.getElementById(id);
+        if (album) observador.observe(album);
+    });
 })();
 
 // Copiar endereço
@@ -727,3 +821,48 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         navigator.serviceWorker.register(new URL('sw.js', base), { scope: base.pathname }).catch(() => { });
     });
 }
+
+// Linhas justificadas dos álbuns (galeria): o CSS já monta as linhas sozinho, mas a
+// última pode sobrar com uma foto órfã. Aqui testamos alturas de linha perto da ideal
+// e ficamos com a que deixa a última linha mais cheia. Se ela fechar quase inteira,
+// .fecha deixa a última linha esticar até a borda também
+
+(function balancearAlbuns() {
+    const albuns = [...document.querySelectorAll('.album-fotos')];
+    if (!albuns.length || !('ResizeObserver' in window)) return;
+
+    const balancear = (album) => {
+        const fotos = [...album.querySelectorAll('img')];
+        const largura = album.clientWidth;
+        if (!largura || fotos.length < 2) return;
+        album.style.removeProperty('--altura');
+        album.classList.remove('fecha');
+        const estilo = getComputedStyle(album);
+        const ideal = parseFloat(estilo.getPropertyValue('--altura')) || 250;
+        const vao = parseFloat(estilo.columnGap) || 0;
+        const proporcoes = fotos.map(img => parseFloat(img.style.getPropertyValue('--r')) || 1);
+
+        // Simula a quebra de linha do flex para uma altura h e devolve o quanto a
+        // última linha ocupa (0 a 1)
+        const ultimaLinha = (h) => {
+            let linha = 0;
+            proporcoes.forEach(r => {
+                const w = r * h;
+                linha = linha && linha + vao + w > largura ? w : linha + (linha ? vao : 0) + w;
+            });
+            return linha / largura;
+        };
+
+        let melhor = { h: ideal, nota: -Infinity };
+        for (let h = ideal * 0.8; h <= ideal * 1.25; h += 2) {
+            const cheia = Math.min(ultimaLinha(h), 1);
+            const nota = cheia - Math.abs(h - ideal) / ideal * 0.6;
+            if (nota > melhor.nota) melhor = { h, nota, cheia };
+        }
+        album.style.setProperty('--altura', `${melhor.h.toFixed(1)}px`);
+        album.classList.toggle('fecha', melhor.cheia > 0.82);
+    };
+
+    const observador = new ResizeObserver(entradas => entradas.forEach(e => balancear(e.target)));
+    albuns.forEach(album => observador.observe(album));
+})();

@@ -182,7 +182,7 @@ strong {
 .domingo,
 footer,
 .pag-galeria-hero,
-.fundacao-hero,
+.album-fundacao,
 header.sobre-escuro,
 .lightbox,
 .barra-visita {
@@ -295,7 +295,7 @@ html:not(.js) :is(header .mobile-menu, #versiculo, #btn-distancia, #copiar-ender
    O "afundar ao toque": no :active a transição fica curtinha (0.12s) e, ao
    soltar, volta a durar 0.5s com a curva de mola — igual aos botões do iOS. */
 
-:where(.btn-sou-novo, .btn-ver-cultos, header p a, .btn-galeria, .cta a, .pag-galeria-cta a,
+:where(.btn-sou-novo, .btn-ver-cultos, header p a, .btn-galeria, .cta a,
     .localizacao-container > a, .localizacao-acoes a, .localizacao-acoes button,
     .versiculo-botao, .versiculo-acoes a, .versiculo-acoes button,
     .eventos-grid .botao a, .evento-acoes button,
@@ -322,7 +322,7 @@ html:not(.js) :is(header .mobile-menu, #versiculo, #btn-distancia, #copiar-ender
     transition: transform 0.5s var(--mola), background-color 0.3s ease, box-shadow 0.3s ease, color 0.3s ease, opacity 0.3s ease;
 }
 
-:where(.btn-sou-novo, .btn-ver-cultos, header p a, .btn-galeria, .cta a, .pag-galeria-cta a,
+:where(.btn-sou-novo, .btn-ver-cultos, header p a, .btn-galeria, .cta a,
     .localizacao-container > a, .localizacao-acoes a, .localizacao-acoes button,
     .versiculo-botao, .versiculo-acoes a, .versiculo-acoes button,
     .eventos-grid .botao a, .evento-acoes button,
@@ -332,7 +332,7 @@ html:not(.js) :is(header .mobile-menu, #versiculo, #btn-distancia, #copiar-ender
     margin: 0;
 }
 
-:where(.btn-sou-novo, .btn-ver-cultos, header p a, .btn-galeria, .cta a, .pag-galeria-cta a,
+:where(.btn-sou-novo, .btn-ver-cultos, header p a, .btn-galeria, .cta a,
     .localizacao-container > a, .localizacao-acoes a, .localizacao-acoes button,
     .versiculo-botao, .versiculo-acoes a, .versiculo-acoes button,
     .eventos-grid .botao a, .evento-acoes button,
@@ -349,7 +349,7 @@ html:not(.js) :is(header .mobile-menu, #versiculo, #btn-distancia, #copiar-ender
 }
 
 /* Principal: vermelho preenchido */
-:is(.btn-sou-novo, header p a, .cta a:not(.botao-email), .pag-galeria-cta a,
+:is(.btn-sou-novo, header p a, .cta a:not(.botao-email),
     .localizacao-container > a, .versiculo-botao, .eventos-grid .botao a,
     .planeje-acoes button, .quiz-acoes a, .convite-acoes a:first-child, .barra-visita a, .erro-acoes a:first-child,
     .botao-principal) {
@@ -359,7 +359,7 @@ html:not(.js) :is(header .mobile-menu, #versiculo, #btn-distancia, #copiar-ender
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 6px 18px rgba(191, 38, 43, 0.32);
 }
 
-:is(.btn-sou-novo, header p a, .cta a:not(.botao-email), .pag-galeria-cta a,
+:is(.btn-sou-novo, header p a, .cta a:not(.botao-email),
     .localizacao-container > a, .versiculo-botao, .eventos-grid .botao a,
     .planeje-acoes button, .quiz-acoes a, .convite-acoes a:first-child, .barra-visita a, .erro-acoes a:first-child,
     .botao-principal):hover {
@@ -4149,6 +4149,85 @@ html.stories-aberto {
     top: calc(50% - 23px);
 }
 
+/* Legenda (só nas fotos dos álbuns): álbum, "3 de 6" e a descrição da foto */
+.lightbox figcaption {
+    max-width: min(640px, 92vw);
+    margin: 14px auto 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: rgba(255, 255, 255, 0.78);
+    text-align: center;
+}
+
+.lightbox-album {
+    font-weight: 700;
+    color: white;
+}
+
+.lightbox-contador {
+    font-variant-numeric: tabular-nums;
+}
+
+.lightbox-legenda {
+    display: block;
+    margin-top: 2px;
+}
+
+.lightbox figure img {
+    max-height: 74vh;
+}
+
+/* Botão de apresentação: cápsula com texto ao lado do X */
+.lightbox .lightbox-play {
+    top: 20px;
+    right: 76px;
+    width: auto;
+    gap: 8px;
+    grid-auto-flow: column;
+    padding: 0 18px 0 16px;
+    border-radius: var(--raio-capsula);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.lightbox-play i {
+    font-size: 14px;
+}
+
+/* Quanto falta para a próxima foto: uma barra que enche (scaleX roda na GPU) */
+.lightbox-progresso {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: rgba(255, 255, 255, 0.12);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.lightbox.tocando .lightbox-progresso {
+    opacity: 1;
+}
+
+.lightbox-progresso span {
+    display: block;
+    height: 100%;
+    background-color: white;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.lightbox-progresso.andando span {
+    animation: progressoFoto 4.5s linear forwards;
+}
+
+@keyframes progressoFoto {
+    to {
+        transform: scaleX(1);
+    }
+}
+
 html.lightbox-aberto {
     overflow: hidden;
 }
@@ -4160,178 +4239,449 @@ html.lightbox-aberto {
     }
 }
 
-/* ===== Página da galeria ===== */
+/* ===== Página da galeria =====
+   Hero com fotos de verdade, índice de álbuns que gruda embaixo do header e um
+   álbum por evento. As fotos ficam em "linhas justificadas" (como o Google Fotos):
+   cada foto cresce na proporção dela (--r = largura / altura, vem do HTML), então
+   aparece inteira, sem corte, e todas as linhas fecham na mesma largura. */
+
+/* Âncoras dos álbuns param abaixo do header E do índice grudado */
+html:has(.albuns-indice) {
+    scroll-padding-top: 140px;
+}
 
 .pag-galeria-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    min-height: 440px;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     align-items: center;
-    justify-content: center;
-    padding: 130px 24px 64px;
-    text-align: center;
+    gap: clamp(32px, 5vw, 72px);
+    padding: 132px max(24px, (100% - 1280px) / 2) 88px;
     color: white;
     background-color: var(--principal-escuro);
 }
 
-.pag-galeria-hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(rgba(20, 2, 2, 0.6), rgba(40, 3, 2, 0.85)), url(../images/cantata22-wide-desfocada.webp) center / cover no-repeat;
-    animation: heroZoom 2.4s var(--ease-out) both;
-}
-
-.pag-galeria-hero span {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--rosa);
-}
-
-.pag-galeria-hero h1 {
-    margin-top: 10px;
+.galeria-hero-texto h1 {
     font-family: var(--fonte-titulo);
-    font-size: clamp(42px, 7vw, 72px);
-    line-height: 1.05;
+    font-size: clamp(44px, 5.4vw, 78px);
+    font-weight: 600;
+    line-height: 1;
     letter-spacing: -0.02em;
+    text-wrap: balance;
+    animation: heroSobe 1s var(--ease-out) both;
 }
 
-.pag-galeria-hero h1 strong {
-    padding-right: 0.08em;
-    color: #ff6b6b;
-    background-image: linear-gradient(100deg, #ff9a8b, #e0474c 60%, #ff7a59);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+.galeria-hero-texto p {
+    max-width: 30em;
+    margin-top: 24px;
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.45;
+    animation: heroSobe 1s 0.08s var(--ease-out) both;
 }
 
-.pag-galeria-hero p {
-    margin-top: 16px;
-    font-size: 17px;
-    color: rgba(255, 255, 255, 0.82);
+.galeria-hero-texto .galeria-hero-numeros {
+    margin-top: 12px;
+    color: var(--rosa);
 }
 
-.fundacao-hero {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 260px;
-    padding: 56px 24px;
-    text-align: center;
+.galeria-hero-numeros strong {
+    font-style: normal;
+    font-weight: 700;
     color: white;
-    background: linear-gradient(rgba(20, 2, 2, 0.72), rgba(40, 3, 2, 0.8)), url(../images/fachada-iejb.webp) center / cover no-repeat;
 }
 
-.fundacao-hero h2 {
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--rosa);
+.galeria-hero-botao {
+    margin-top: 32px;
+    animation: heroSobe 1s 0.16s var(--ease-out) both;
 }
 
-.fundacao-hero h3 {
-    margin-top: 10px;
-    font-family: var(--fonte-titulo);
-    font-size: clamp(34px, 5vw, 56px);
-    line-height: 1.1;
+/* Uma foto grande em cima e duas embaixo */
+.galeria-hero-fotos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
 }
 
-.fundacao-hero h3 strong {
-    color: var(--rosa);
+.galeria-hero-foto {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--raio-m);
+    background-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Três colunas no computador; abaixo disso as fotos viram duas colunas corridas */
-.pag-galeria-container {
-    display: flex;
-    gap: 16px;
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 28px 16px;
-}
-
-.pag-galeria-container .pag-galeria-grid {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.pag-galeria-container .pag-galeria-grid img {
+.galeria-hero-foto img {
     width: 100%;
-    height: auto;
-    max-height: 560px;
+    height: 100%;
     display: block;
     object-fit: cover;
-    border-radius: var(--raio-m);
-    box-shadow: var(--sombra-2);
-    transition: transform 0.6s var(--mola), box-shadow 0.4s ease;
+    transition: transform 0.8s var(--ease-out);
 }
 
-.pag-galeria-container .pag-galeria-grid img:hover {
-    transform: scale(1.02);
-    box-shadow: var(--sombra-3);
+.galeria-hero-foto:hover img {
+    transform: scale(1.04);
 }
 
-@media (max-width: 760px) {
-    .pag-galeria-container {
-        display: block;
-        columns: 2;
-        column-gap: 12px;
-        padding: 16px 12px;
-    }
-
-    .pag-galeria-container .pag-galeria-grid {
-        display: contents;
-    }
-
-    .pag-galeria-container .pag-galeria-grid img {
-        margin-bottom: 12px;
-        break-inside: avoid;
-        border-radius: 16px;
-    }
+.galeria-hero-foto.foto-a {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+    animation: heroSobe 1.1s 0.05s var(--ease-out) both;
 }
 
-.pag-galeria-cta {
+.galeria-hero-foto.foto-b,
+.galeria-hero-foto.foto-c {
+    aspect-ratio: 4 / 3;
+    animation: aparece 0.9s var(--ease-out) both;
+}
+
+.galeria-hero-foto.foto-b {
+    animation-delay: 0.25s;
+}
+
+.galeria-hero-foto.foto-c {
+    animation-delay: 0.35s;
+}
+
+.galeria-hero-foto.foto-b img {
+    object-position: center 20%;
+}
+
+/* ----- Índice de álbuns ----- */
+
+.albuns-indice {
+    position: sticky;
+    top: 72px;
+    z-index: 50;
+    background-color: var(--background);
+}
+
+.albuns-indice ul {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    max-width: 720px;
+    gap: 4px;
+    max-width: 1328px;
     margin: 0 auto;
-    padding: 56px 20px var(--espaco-secao);
-    text-align: center;
+    padding: 12px 24px;
+    list-style: none;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
 }
 
-.pag-galeria-cta h2 {
-    font-size: 18px;
+.albuns-indice ul::-webkit-scrollbar {
+    display: none;
+}
+
+.albuns-indice a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: var(--raio-capsula);
+    background-color: var(--fundo-rosado);
+    color: var(--texto);
+    font-size: 15px;
     font-weight: 600;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 0.25s ease, color 0.25s ease, transform 0.5s var(--mola);
+}
+
+.albuns-indice a:hover {
+    background-color: var(--secondary);
+}
+
+.albuns-indice a:active {
+    transform: scale(0.95);
+    transition-duration: 0.12s;
+}
+
+.albuns-qtd {
+    font-weight: 500;
+    color: var(--texto-2);
+    font-variant-numeric: tabular-nums;
+    transition: color 0.25s ease;
+}
+
+.albuns-indice a[aria-current="true"] {
+    background-color: var(--principal);
+    color: white;
+}
+
+.albuns-indice a[aria-current="true"] .albuns-qtd {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* ----- Álbuns ----- */
+
+.album {
+    --altura: 250px;
+    display: grid;
+    grid-template-columns: minmax(220px, 3fr) minmax(0, 9fr);
+    align-items: start;
+    gap: clamp(28px, 4vw, 56px);
+    padding: clamp(56px, 7vw, 112px) max(24px, (100% - 1280px) / 2) 0;
+}
+
+/* Título do álbum acompanha as fotos enquanto rola */
+.album-cabeca {
+    position: sticky;
+    top: 156px;
+}
+
+.album-cabeca h2 {
+    font-family: var(--fonte-titulo);
+    font-size: clamp(30px, 2.9vw, 42px);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--texto);
+    text-wrap: balance;
+}
+
+.album-descricao {
+    margin-top: 14px;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--texto);
+}
+
+.album-qtd {
+    margin-top: 10px;
+    font-size: 16px;
     color: var(--texto-2);
 }
 
-.pag-galeria-cta h3 {
-    margin: 8px 0 32px;
+.album-apresentar {
+    margin-top: 20px;
+    font-size: 15px;
+}
+
+html:not(.js) .album-apresentar {
+    display: none;
+}
+
+.album-fotos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.album-fotos img {
+    flex: var(--r) 1 calc(var(--r) * var(--altura));
+    min-width: 0;
+    height: auto;
+    aspect-ratio: var(--r);
+    object-fit: cover;
+    border-radius: 12px;
+    background-color: var(--fundo-rosado);
+    transition: transform 0.6s var(--mola), filter 0.3s ease;
+}
+
+.album-fotos img:hover {
+    transform: scale(1.025);
+}
+
+/* A última linha não estica: as fotos ficam no tamanho natural. Quando ela já
+   fecha quase inteira (script.js põe .fecha), estica até a borda como as outras */
+.album-fotos::after {
+    content: '';
+    flex: 999 1 0;
+}
+
+.album-fotos.fecha::after {
+    content: none;
+}
+
+/* Fundação: o capítulo do começo, em fundo vinho */
+.album-fundacao {
+    margin-top: clamp(56px, 7vw, 112px);
+    padding-bottom: clamp(56px, 7vw, 112px);
+    background-color: var(--principal-escuro);
+    color: white;
+}
+
+.album-fundacao .album-cabeca h2,
+.album-fundacao .album-descricao {
+    color: white;
+}
+
+.album-fundacao .album-qtd {
+    color: var(--rosa);
+}
+
+.album-fundacao .album-fotos img {
+    background-color: rgba(255, 255, 255, 0.06);
+}
+
+/* ----- Chamada final ----- */
+
+.pag-galeria-cta {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: clamp(32px, 5vw, 80px);
+    padding: clamp(80px, 10vw, 160px) max(24px, (100% - 1280px) / 2);
+}
+
+.galeria-cta-texto h2 {
     font-family: var(--fonte-titulo);
-    font-size: clamp(28px, 4vw, 42px);
-    line-height: 1.15;
+    font-size: clamp(36px, 4.4vw, 64px);
+    font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
     color: var(--principal);
     text-wrap: balance;
 }
 
-.pag-galeria-cta a {
+.galeria-cta-texto > p {
+    max-width: 30em;
+    margin-top: 20px;
+    font-size: clamp(18px, 1.5vw, 21px);
+    line-height: 1.45;
+    color: var(--texto);
+}
+
+.galeria-cta-botoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+}
+
+.galeria-cta-botoes a {
     min-height: 50px;
     padding: 14px 26px;
     font-size: 17px;
+}
+
+.galeria-cta-texto .galeria-cta-insta {
+    margin-top: 24px;
+    font-size: 16px;
+}
+
+.galeria-cta-insta a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--principal);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.galeria-cta-insta i {
+    font-size: 20px;
+}
+
+.galeria-cta-foto {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--raio-l);
+}
+
+.galeria-cta-foto img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease-out);
+}
+
+.galeria-cta-foto:hover img {
+    transform: scale(1.04);
+}
+
+/* ----- Tablet e celular ----- */
+
+@media (max-width: 900px) {
+    .pag-galeria-hero {
+        grid-template-columns: 1fr;
+        padding-top: 112px;
+        padding-bottom: 48px;
+    }
+
+    .album {
+        --altura: 190px;
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .album-cabeca {
+        position: static;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 16px;
+    }
+
+    .album-cabeca h2 {
+        flex-basis: 100%;
+    }
+
+    .album-descricao {
+        flex-basis: 100%;
+    }
+
+    .album-apresentar {
+        margin-top: 12px;
+    }
+
+    .pag-galeria-cta {
+        grid-template-columns: 1fr;
+    }
+
+    .galeria-cta-foto {
+        aspect-ratio: 4 / 3;
+    }
+}
+
+@media (max-width: 600px) {
+    html:has(.albuns-indice) {
+        scroll-padding-top: 132px;
+    }
+
+    .pag-galeria-hero {
+        padding-inline: 16px;
+    }
+
+    .galeria-hero-fotos {
+        gap: 6px;
+    }
+
+    .galeria-hero-foto {
+        border-radius: var(--raio-s);
+    }
+
+    .albuns-indice {
+        top: 70px;
+    }
+
+    .albuns-indice ul {
+        padding: 10px 16px;
+    }
+
+    .album {
+        --altura: 128px;
+        padding-inline: 16px;
+    }
+
+    .album-fotos {
+        gap: 4px;
+    }
+
+    .album-fotos img {
+        border-radius: 6px;
+    }
+
+    .pag-galeria-cta {
+        padding-inline: 16px;
+    }
+
+    .galeria-cta-botoes a {
+        flex: 1 1 auto;
+    }
 }
 
 /* ===== Páginas legais (termos / privacidade) ===== */
