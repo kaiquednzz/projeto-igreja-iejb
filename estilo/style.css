@@ -4149,7 +4149,7 @@ html.stories-aberto {
     top: calc(50% - 23px);
 }
 
-/* Legenda (só nas fotos dos álbuns): álbum, "3 de 6" e a descrição da foto */
+/* Legenda (só nas fotos dos álbuns): nome do álbum e "3 de 6" */
 .lightbox figcaption {
     max-width: min(640px, 92vw);
     margin: 14px auto 0;
@@ -4166,11 +4166,6 @@ html.stories-aberto {
 
 .lightbox-contador {
     font-variant-numeric: tabular-nums;
-}
-
-.lightbox-legenda {
-    display: block;
-    margin-top: 2px;
 }
 
 .lightbox figure img {

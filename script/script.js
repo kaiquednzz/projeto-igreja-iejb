@@ -518,7 +518,7 @@ async function gerarImagemVersiculo(versiculo) {
     if (!imagens.length) return;
 
     // Na página da galeria as fotos estão em álbuns (data-album): o visualizador mostra
-    // o nome do álbum, "3 de 6" e a legenda, e ganha o modo apresentação
+    // o nome do álbum e "3 de 6", e ganha o modo apresentação
     const albumDe = (img) => img.closest('[data-album]');
     const temAlbuns = imagens.some(albumDe);
     const INTERVALO = 4500;
@@ -536,7 +536,7 @@ async function gerarImagemVersiculo(versiculo) {
         <button type="button" class="lightbox-nav lightbox-anterior" aria-label="Foto anterior"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
         <figure>
             <img alt="">
-            <figcaption hidden><span class="lightbox-album"></span> <span class="lightbox-contador"></span><span class="lightbox-legenda"></span></figcaption>
+            <figcaption hidden><span class="lightbox-album"></span> <span class="lightbox-contador"></span></figcaption>
         </figure>
         <p class="sr-only" aria-live="polite"></p>
         <button type="button" class="lightbox-nav lightbox-proxima" aria-label="Próxima foto"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>`;
@@ -565,7 +565,6 @@ async function gerarImagemVersiculo(versiculo) {
             const n = doAlbum.indexOf(img) + 1;
             legenda.querySelector('.lightbox-album').textContent = album.dataset.album;
             legenda.querySelector('.lightbox-contador').textContent = `${n} de ${doAlbum.length}`;
-            legenda.querySelector('.lightbox-legenda').textContent = img.alt;
             posicao.textContent = `${album.dataset.album}, foto ${n} de ${doAlbum.length}: ${img.alt}`;
         } else {
             posicao.textContent = `Foto ${atual + 1} de ${imagens.length}: ${img.alt}`;
