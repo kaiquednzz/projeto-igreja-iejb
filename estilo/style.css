@@ -1050,7 +1050,7 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
 
 /* Faixa em loop com os valores da igreja: itens alternam texto cheio e contorno.
    Só transform num loop infinito (fica no compositor, não repinta); as bordas
-   somem num degradê de máscara e o mouse em cima pausa */
+   somem num degradê de máscara */
 .faixa {
     /* -20px: encosta nas bordas da tela, anulando o padding lateral do .brand */
     margin: clamp(40px, 6vw, 72px) -20px 0;
@@ -1065,8 +1065,11 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     animation: faixaAnda 48s linear infinite;
 }
 
-.faixa:hover .faixa-trilha {
-    animation-play-state: paused;
+/* Decorativa: não para no hover e não deixa selecionar (o texto de contorno é
+   transparente, e a seleção virava blocos vazios por cima) */
+.faixa {
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .faixa span {
