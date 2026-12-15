@@ -239,24 +239,57 @@ summary:focus-visible,
     /* backwards (e não both): durante o atraso fica no estado inicial, e ao terminar a
        animação "solta" o elemento. Com both, cada bloco já revelado continuava preso numa
        camada da GPU para sempre (eram ~100 no fim da página) */
-    animation: revelar 1.1s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+    animation: revelar 0.8s cubic-bezier(0.19, 1, 0.22, 1) backwards;
     animation-delay: var(--atraso, 0s);
 }
 
-/* Sobe, cresce um tiquinho e "desembaça", como os textos que surgem nas páginas da Apple */
+/* Sobe e cresce um tiquinho. Sem blur: animar filter em dezenas de blocos repinta a
+   tela a cada quadro e engasgava celular médio. O drama fica com títulos e fotos */
 @keyframes revelar {
     from {
         opacity: 0;
-        translate: 0 40px;
-        scale: 0.97;
-        filter: blur(10px);
+        translate: 0 28px;
+        scale: 0.98;
     }
 
     to {
         opacity: 1;
         translate: none;
         scale: none;
-        filter: none;
+    }
+}
+
+/* Fotos entram do seu jeito: uma máscara sobe de baixo para cima (clip-path) enquanto a
+   imagem de dentro desce do zoom. Substitui o revelar nos blocos de foto */
+.galeria-item.reveal.visible,
+.ministerios .ministerios-container .ministerios-grid.reveal.visible {
+    animation: fotoAbre 1.3s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+    animation-delay: var(--atraso, 0s);
+}
+
+.ministerios .ministerios-container .ministerios-grid {
+    --raio-foto: var(--raio-l);
+}
+
+.galeria-item.visible img,
+.ministerios .ministerios-container .ministerios-grid.visible .imagem img {
+    animation: fotoZoom 1.6s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+    animation-delay: var(--atraso, 0s);
+}
+
+@keyframes fotoAbre {
+    from {
+        clip-path: inset(100% 0 0 0 round var(--raio-foto, 22px));
+    }
+
+    to {
+        clip-path: inset(0 round var(--raio-foto, 22px));
+    }
+}
+
+@keyframes fotoZoom {
+    from {
+        scale: 1.4;
     }
 }
 
@@ -4888,6 +4921,217 @@ html:not(.js) .album-apresentar {
     font-weight: 600;
 }
 
+/* ===== Nossa História presa na tela (script.js: historiaPresa) =====
+   .historia.presa só existe com JS. O palco é alto (um trecho de rolagem por capítulo)
+   e a .historia-fixa gruda no topo: à esquerda o marco troca como letreiro, à direita
+   os capítulos ficam empilhados na mesma célula do grid e trocam com a rolagem */
+.historia.presa .historia-palco {
+    width: 100%;
+    height: calc(var(--passos) * 85svh + 100svh);
+}
+
+.historia.presa .historia-fixa {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 110px 0 40px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(32px, 6vw, 88px);
+}
+
+.historia-lado {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.historia-marcos {
+    display: grid;
+}
+
+/* Cada marco mora numa máscara: o da vez sobe de baixo, o anterior sai por cima */
+.historia-marcos .marco {
+    grid-area: 1 / 1;
+    overflow: clip;
+    padding: 0.08em 0 0.16em;
+}
+
+/* O span ocupa a célula toda (que tem a altura do marco mais longo, ex. "Desde o início"
+   em duas linhas): assim o 115% do deslocamento é da célula e nenhum marco escondido
+   aparece na sobra. O texto encosta embaixo, perto do contador */
+.historia-marcos .marco > span {
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(52px, 7.5vw, 112px);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--principal);
+    translate: 0 115%;
+    transition: translate 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.historia-marcos .marco.passou > span {
+    translate: 0 -115%;
+}
+
+.historia-marcos .marco.ativo > span {
+    translate: none;
+}
+
+.historia-contador {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    font-variant-numeric: tabular-nums;
+    color: var(--texto-2);
+}
+
+.historia-contador span {
+    color: var(--principal-brighter);
+}
+
+.historia-trilho {
+    width: min(100%, 320px);
+    height: 3px;
+    border-radius: 3px;
+    overflow: hidden;
+    background-color: rgba(143, 13, 11, 0.12);
+}
+
+/* O trilho acompanha a rolagem continuamente (não só por capítulo) */
+.historia-trilho span {
+    display: block;
+    height: 100%;
+    background-image: linear-gradient(90deg, var(--principal-brighter), var(--principal));
+    transform-origin: left;
+    transform: scaleX(var(--progresso, 0));
+}
+
+.historia.presa .linha-tempo {
+    display: grid;
+    max-width: none;
+    gap: 0;
+}
+
+.historia.presa .linha-tempo::before,
+.historia.presa .linha-tempo-marca {
+    display: none;
+}
+
+.historia.presa .linha-tempo li {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(48px);
+    transition: opacity 0.5s ease, transform 0.9s cubic-bezier(0.19, 1, 0.22, 1);
+    pointer-events: none;
+}
+
+.historia.presa .linha-tempo li.passou {
+    transform: translateY(-48px);
+}
+
+.historia.presa .linha-tempo li.ativo {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+}
+
+.historia.presa .linha-tempo-fotos {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-top: 18px;
+}
+
+/* No palco as fotos crescem e abrem por máscara quando o capítulo chega, uma depois da outra */
+.historia.presa .linha-tempo-fotos img {
+    width: 100%;
+    height: clamp(160px, 30svh, 300px);
+    border-radius: 18px;
+    clip-path: inset(100% 0 0 0 round 18px);
+    transition: clip-path 1.1s cubic-bezier(0.19, 1, 0.22, 1) 0.12s, transform 0.5s var(--mola), box-shadow 0.3s ease;
+}
+
+.historia.presa .linha-tempo-fotos img + img {
+    transition-delay: 0.26s, 0s, 0s;
+}
+
+.historia.presa .linha-tempo li.ativo .linha-tempo-fotos img {
+    clip-path: inset(0 round 18px);
+}
+
+@media (max-width: 900px) {
+    .historia.presa .historia-palco {
+        height: calc(var(--passos) * 75svh + 100svh);
+    }
+
+    .historia.presa .historia-fixa {
+        grid-template-columns: minmax(0, 1fr);
+        align-content: center;
+        gap: 18px;
+        padding: 92px 0 20px;
+    }
+
+    .historia-lado {
+        gap: 10px;
+    }
+
+    .historia-marcos .marco > span {
+        font-size: clamp(38px, 11vw, 64px);
+    }
+
+    .historia.presa .linha-tempo li > div {
+        padding: 16px 18px;
+    }
+
+    .historia.presa .linha-tempo-fotos {
+        margin-top: 12px;
+    }
+
+    .historia.presa .linha-tempo-fotos img {
+        height: clamp(110px, 20svh, 200px);
+    }
+}
+
+@media print {
+    .historia.presa .historia-palco {
+        height: auto;
+    }
+
+    .historia.presa .historia-fixa {
+        position: static;
+        height: auto;
+        display: block;
+        padding: 0;
+    }
+
+    .historia-lado {
+        display: none;
+    }
+
+    .historia.presa .linha-tempo {
+        display: flex;
+    }
+
+    .historia.presa .linha-tempo li {
+        opacity: 1;
+        transform: none;
+    }
+
+    .historia.presa .linha-tempo-fotos img {
+        clip-path: none;
+    }
+}
+
 /* ===== Animações ligadas à rolagem (só onde o navegador suporta) ===== */
 
 @keyframes zoomRolagem {
@@ -4962,6 +5206,31 @@ html:not(.js) .album-apresentar {
         animation-timeline: view();
     }
 
+    /* Depois de revelada, a foto soma o parallax (rolagem) com o zoom de entrada (tempo) */
+    html:not(.leve) .galeria-item.visible img,
+    html:not(.leve) .ministerios .ministerios-container .ministerios-grid.visible .imagem img {
+        animation: parallaxFoto linear both, fotoZoom 1.6s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+        animation-timeline: view(), auto;
+        animation-delay: 0s, var(--atraso, 0s);
+    }
+
+    /* A foto de Quem Somos abre como cortina enquanto o zoom dela desce */
+    .quem-somos .imagem {
+        animation: cortinaFoto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 40%;
+    }
+
+    /* Seções escuras chegam como um cartão que cresce até ocupar a largura toda: a troca
+       de claro para escuro vira um movimento, não um corte seco. scale é compositor; o
+       arredondado repinta, mas só enquanto a seção entra */
+    html:not(.leve) :is(.galeria, .depoimentos, .domingo) {
+        transform-origin: 50% 0;
+        animation: secaoExpande linear both;
+        animation-timeline: view();
+        animation-range: cover 0% cover 35%;
+    }
+
     html:not(.leve) .hero::before {
         animation: heroZoom 2.4s var(--ease-out) both, heroFotoAfasta linear both;
         animation-timeline: auto, scroll(root);
@@ -5012,6 +5281,77 @@ html:not(.js) .album-apresentar {
 @keyframes acendePalavra {
     from {
         opacity: 0.18;
+    }
+}
+
+@keyframes cortinaFoto {
+    from {
+        clip-path: inset(10% 8%);
+    }
+
+    to {
+        clip-path: inset(0);
+    }
+}
+
+@keyframes secaoExpande {
+    from {
+        scale: 0.93;
+        border-radius: 48px;
+    }
+
+    to {
+        scale: 1;
+        border-radius: 0;
+    }
+}
+
+/* Plano B (Firefox e quem não tem animation-timeline): o script.js
+   (rolagemSemTimeline) calcula --p de 0 a 1 em cada elemento conforme ele atravessa a
+   tela, e --h-foto/--h-texto no hero; aqui os mesmos efeitos são desenhados com isso */
+@supports not (animation-timeline: view()) {
+    .quem-somos .imagem img {
+        scale: calc(1.15 - var(--p, 1) * 0.15);
+    }
+
+    .quem-somos .imagem {
+        clip-path: inset(calc((1 - var(--p, 1)) * 10%) calc((1 - var(--p, 1)) * 8%));
+    }
+
+    html:not(.leve) .galeria-item img,
+    html:not(.leve) .ministerios .ministerios-container .ministerios-grid .imagem img {
+        scale: 1.18;
+        translate: 0 calc((var(--p, 0.5) * 16 - 8) * 1%);
+    }
+
+    html:not(.leve) .hero::before {
+        transform: translateY(calc(var(--h-foto, 0) * 22%)) scale(calc(1 + var(--h-foto, 0) * 0.08));
+    }
+
+    html:not(.leve) .hero .textos,
+    html:not(.leve) .hero .buttons {
+        transform: translateY(calc(var(--h-texto, 0) * -12vh));
+        opacity: calc(1 - var(--h-texto, 0));
+    }
+
+    .domingo-passos::before {
+        transform-origin: top;
+        transform: scaleY(var(--p, 1));
+    }
+
+    .fachada img {
+        clip-path: inset(calc((1 - var(--p, 1)) * 14%) calc((1 - var(--p, 1)) * 10%) round 26px);
+        scale: calc(1.06 - var(--p, 1) * 0.06);
+    }
+
+    .brand h2 .palavra {
+        opacity: calc(0.18 + var(--p, 1) * 0.82);
+    }
+
+    html:not(.leve) :is(.galeria, .depoimentos, .domingo) {
+        transform-origin: 50% 0;
+        scale: calc(0.93 + var(--p, 1) * 0.07);
+        border-radius: calc((1 - var(--p, 1)) * 48px);
     }
 }
 

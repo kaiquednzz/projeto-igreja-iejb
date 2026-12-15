@@ -927,3 +927,135 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
         });
     });
 })();
+
+// "Nossa História" presa na tela: a seção fica fixa (sticky) enquanto a rolagem avança
+// pelos capítulos. À esquerda o marco troca como um letreiro (data-marco de cada <li>),
+// com contador e trilho de progresso; à direita entra o capítulo da vez. Sem JS (ou na
+// impressão) a lista continua como sempre. A rolagem só lê scrollY: as medidas do palco
+// ficam guardadas e são refeitas quando a página muda de tamanho.
+
+(function historiaPresa() {
+    const secao = document.getElementById('historia');
+    const lista = secao?.querySelector('.linha-tempo');
+    const passos = lista ? [...lista.children] : [];
+    if (!temObserver || passos.length < 2) return;
+
+    const criar = (classe, tag = 'div') => {
+        const el = document.createElement(tag);
+        el.className = classe;
+        return el;
+    };
+    const palco = criar('historia-palco');
+    const fixa = criar('historia-fixa');
+    const lado = criar('historia-lado');
+    lado.setAttribute('aria-hidden', 'true');
+    const marcos = criar('historia-marcos');
+    passos.forEach(li => {
+        const marco = criar('marco', 'span');
+        const texto = document.createElement('span');
+        texto.textContent = li.dataset.marco || '';
+        marco.append(texto);
+        marcos.append(marco);
+    });
+    const contador = criar('historia-contador', 'p');
+    const atualTexto = document.createElement('span');
+    const dois = n => String(n).padStart(2, '0');
+    contador.append(atualTexto, ` / ${dois(passos.length)}`);
+    const trilho = criar('historia-trilho');
+    trilho.append(document.createElement('span'));
+    lado.append(marcos, contador, trilho);
+
+    lista.before(palco);
+    fixa.append(lado, lista);
+    palco.append(fixa);
+    passos.forEach(li => li.classList.remove('reveal'));
+    secao.classList.add('presa');
+    secao.style.setProperty('--passos', passos.length);
+
+    let topo = 0;
+    let percurso = 1;
+    let atual = -1;
+    const medir = () => {
+        topo = palco.getBoundingClientRect().top + window.scrollY;
+        percurso = Math.max(palco.offsetHeight - window.innerHeight, 1);
+    };
+    const atualizar = () => {
+        const p = Math.min(Math.max((window.scrollY - topo) / percurso, 0), 1);
+        fixa.style.setProperty('--progresso', p.toFixed(4));
+        const i = Math.min(passos.length - 1, Math.floor(p * passos.length));
+        if (i === atual) return;
+        atual = i;
+        [passos, [...marcos.children]].forEach(grupo => grupo.forEach((el, k) => {
+            el.classList.toggle('ativo', k === i);
+            el.classList.toggle('passou', k < i);
+        }));
+        atualTexto.textContent = dois(i + 1);
+    };
+
+    let agendado = false;
+    window.addEventListener('scroll', () => {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(() => { agendado = false; atualizar(); });
+    }, { passive: true });
+    // Fotos carregando acima, fontes e o resize mudam onde o palco começa
+    new ResizeObserver(() => { medir(); atualizar(); }).observe(document.body);
+    medir();
+    atualizar();
+
+    // Tab num link/foto de um capítulo escondido: rola até ele ficar ativo
+    lista.addEventListener('focusin', e => {
+        const k = passos.findIndex(li => li.contains(e.target));
+        if (k < 0 || k === atual) return;
+        window.scrollTo({ top: topo + ((k + 0.5) / passos.length) * percurso, behavior: 'instant' });
+    });
+})();
+
+// Plano B das animações ligadas à rolagem (Firefox e navegadores sem animation-timeline):
+// o CSS de @supports not (animation-timeline: view()) desenha tudo a partir de --p (0 a 1),
+// e aqui o --p de cada elemento é calculado pelo quanto ele já atravessou a tela.
+// Lê todas as posições primeiro e só depois escreve, para não forçar layout no meio.
+
+(function rolagemSemTimeline() {
+    if (!temObserver || CSS.supports('animation-timeline: view()')) return;
+
+    const alvos = [];
+    // de/ate: trecho do "cover" (0 = topo do elemento entrando por baixo, 1 = base saindo por cima)
+    const registrar = (seletor, de, ate) => document.querySelectorAll(seletor)
+        .forEach(el => alvos.push({ el, de, ate, ultimo: -1 }));
+    registrar('.galeria-item img, .ministerios .ministerios-container .ministerios-grid .imagem img', 0, 1);
+    registrar('.quem-somos .imagem img', 0, 0.6);
+    registrar('.quem-somos .imagem', 0, 0.4);
+    registrar('.domingo-passos', 0.05, 0.65);
+    registrar('.fachada img', 0, 0.45);
+    registrar('.brand h2 .palavra', 0.08, 0.55);
+    registrar('.galeria, .depoimentos, .domingo', 0, 0.35);
+    const hero = document.querySelector('.hero');
+
+    const quadro = () => {
+        const vh = window.innerHeight;
+        const caixas = alvos.map(a => a.el.getBoundingClientRect());
+        alvos.forEach((a, i) => {
+            const r = caixas[i];
+            const cover = (vh - r.top) / (vh + r.height);
+            const p = Math.round(Math.min(Math.max((cover - a.de) / (a.ate - a.de), 0), 1) * 1000) / 1000;
+            if (p === a.ultimo) return;
+            a.ultimo = p;
+            a.el.style.setProperty('--p', p);
+        });
+        if (hero) {
+            hero.style.setProperty('--h-foto', Math.min(window.scrollY / vh, 1).toFixed(3));
+            hero.style.setProperty('--h-texto', Math.min(window.scrollY / (vh * 0.75), 1).toFixed(3));
+        }
+    };
+
+    let agendado = false;
+    const agendar = () => {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(() => { agendado = false; quadro(); });
+    };
+    window.addEventListener('scroll', agendar, { passive: true });
+    window.addEventListener('resize', agendar);
+    quadro();
+})();
