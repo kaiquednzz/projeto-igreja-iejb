@@ -1,4 +1,7 @@
-const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Decisão do dono do site: as animações rodam para todos, mesmo com "reduzir movimento"
+// ligado no sistema (muita gente tem sem saber, ex.: "Efeitos de animação" desligado no
+// Windows, e o site ficava parado). A constante continua para os pontos que a consultam.
+const reduzirMovimento = false;
 
 // Navegador sem IntersectionObserver (muito antigo): marca html.sem-observer, então nada
 // fica invisível esperando o reveal, e os efeitos que dependem de rolagem são pulados.
@@ -11,7 +14,36 @@ if (!temObserver) document.documentElement.classList.add('sem-observer');
 // um 70ms depois do outro (--atraso no CSS). Quem entra sozinho aparece na hora.
 // Também revela o que já ficou acima da tela (ex.: recarregar a página no meio dela).
 
+// Títulos cinéticos: cada palavra dos títulos de seção (h2/h3 .reveal) fica dentro de
+// uma "máscara" (.palavra) e sobe de trás dela, uma depois da outra, quando o título
+// ganha .visible. Os espaços continuam como texto entre os spans, então o textContent,
+// o leitor de tela e quem lê o título pelo DOM veem a mesma frase de antes.
+function dividirEmPalavras(titulo) {
+    let i = 0;
+    const andar = no => [...no.childNodes].forEach(filho => {
+        if (filho.nodeType === Node.ELEMENT_NODE) return andar(filho);
+        if (filho.nodeType !== Node.TEXT_NODE || !filho.textContent.trim()) return;
+        const frag = document.createDocumentFragment();
+        filho.textContent.split(/(\s+)/).forEach(pedaco => {
+            if (!pedaco) return;
+            if (!pedaco.trim()) return frag.append(pedaco);
+            const mascara = document.createElement('span');
+            mascara.className = 'palavra';
+            const interna = document.createElement('span');
+            interna.textContent = pedaco;
+            interna.style.setProperty('--i', i++);
+            mascara.append(interna);
+            frag.append(mascara);
+        });
+        filho.replaceWith(frag);
+    });
+    andar(titulo);
+    titulo.classList.add('titulo-cinetico');
+}
+
 if (temObserver) {
+    document.querySelectorAll('h2.reveal, h3.reveal').forEach(dividirEmPalavras);
+
     const observadorReveal = new IntersectionObserver((entries) => {
         let ordem = 0;
         entries.forEach(entry => {
