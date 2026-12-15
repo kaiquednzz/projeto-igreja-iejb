@@ -897,3 +897,33 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     const observador = new ResizeObserver(entradas => entradas.forEach(e => balancear(e.target)));
     albuns.forEach(album => observador.observe(album));
 })();
+
+// Holofote e botões magnéticos: só com mouse (no toque não existe um ponteiro para seguir).
+// O holofote é uma luz que acompanha o cursor dentro dos cards de culto e de evento; os
+// botões principais "puxam" um pouco na direção do cursor e voltam com mola ao sair.
+// Tudo por variáveis CSS (--luz-x/--luz-y, --mx/--my): o desenho fica no style.css.
+
+(function interacoesComMouse() {
+    if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+    document.querySelectorAll('.cultos-grid, .eventos-grid').forEach(card => {
+        card.addEventListener('pointermove', e => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--luz-x', `${e.clientX - r.left}px`);
+            card.style.setProperty('--luz-y', `${e.clientY - r.top}px`);
+        });
+    });
+
+    document.querySelectorAll('.btn-sou-novo, .btn-ver-cultos, .btn-galeria, header p a, .tem-duvidas a').forEach(botao => {
+        botao.classList.add('magnetico');
+        botao.addEventListener('pointermove', e => {
+            const r = botao.getBoundingClientRect();
+            botao.style.setProperty('--mx', `${((e.clientX - r.left) / r.width - 0.5) * 14}px`);
+            botao.style.setProperty('--my', `${((e.clientY - r.top) / r.height - 0.5) * 10}px`);
+        });
+        botao.addEventListener('pointerleave', () => {
+            botao.style.removeProperty('--mx');
+            botao.style.removeProperty('--my');
+        });
+    });
+})();
