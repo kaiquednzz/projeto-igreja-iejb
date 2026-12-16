@@ -1037,7 +1037,7 @@ let criarBotaoEuVou = null;
         canvas.height = A;
         const ctx = canvas.getContext('2d');
         const SISTEMA = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
-        const PLAYFAIR = '"Playfair Display", Georgia, serif';
+        const PLAYFAIR = '"Fraunces", Georgia, serif';
         try {
             await Promise.all([document.fonts.load(`700 140px ${PLAYFAIR}`), document.fonts.load(`italic 700 110px ${PLAYFAIR}`)]);
         } catch { /* usa a fonte reserva */ }

@@ -481,7 +481,7 @@ async function gerarImagemVersiculo(versiculo) {
 
     const FONTE_SISTEMA = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
     try {
-        await document.fonts.load('italic 400 56px "Playfair Display"');
+        await document.fonts.load('italic 400 56px "Fraunces"');
     } catch { /* usa fonte padrão */ }
 
     const fundo = ctx.createLinearGradient(0, 0, 0, A);
@@ -500,7 +500,7 @@ async function gerarImagemVersiculo(versiculo) {
     let tamanho = 68;
     let linhas;
     do {
-        ctx.font = `italic 400 ${tamanho}px "Playfair Display", serif`;
+        ctx.font = `italic 400 ${tamanho}px "Fraunces", serif`;
         linhas = [];
         let atual = '';
         `“${versiculo.texto}”`.split(' ').forEach(palavra => {
@@ -1044,8 +1044,8 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             a.el.style.setProperty('--p', p);
         });
         if (hero) {
-            hero.style.setProperty('--h-foto', Math.min(window.scrollY / vh, 1).toFixed(3));
-            hero.style.setProperty('--h-texto', Math.min(window.scrollY / (vh * 0.75), 1).toFixed(3));
+            // Rolagem em "telas" (0 a 2): o CSS abre a porta, troca o véu e tira o texto com isso
+            hero.style.setProperty('--h', Math.min(window.scrollY / vh, 2).toFixed(3));
         }
     };
 
