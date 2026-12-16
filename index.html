@@ -30,15 +30,14 @@
     <meta name="twitter:card" content="summary_large_image">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" media="print" onload="this.media='all'">
     <!-- Oswald só com as letras do logo ("UMA IGREJA FAMÍLIA"): se o texto do logo mudar, atualize o text= -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&text=UMAIGREJF%C3%8DL%20&display=swap" media="print" onload="this.media='all'">
     <noscript>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500&text=UMAIGREJF%C3%8DL%20&display=swap">
     </noscript>
     <!-- ?v=2: faz quem já visitou o site baixar o CSS/JS novo uma vez (o service worker antigo
          guardava cópias). O sw.js atual já busca CSS/JS na rede primeiro, então não precisa mudar de novo. -->
+    <link rel="preload" as="font" type="font/woff2" href="estilo/fontes/fraunces.woff2" crossorigin>
     <link rel="stylesheet" href="estilo/style.css?v=2">
     <link rel="stylesheet" href="estilo/icones.css">
     <!-- Foto do hero: recorte retrato no celular em pé, foto inteira no resto -->
@@ -137,6 +136,9 @@
 
     <main id="conteudo">
         <section class="hero">
+            <div class="hero-palco">
+            <!-- A foto mora numa "porta" em arco que se abre com a rolagem (só decoração) -->
+            <div class="hero-porta" aria-hidden="true"></div>
             <div class="textos">
                 <h1 class="sr-only">IEJB - Igreja Evangélica em Araçariguama</h1>
                 <h2>Uma família que te <strong>recebe</strong> de braços abertos</h2>
@@ -146,6 +148,7 @@
             <div class="buttons">
                 <a class="btn-sou-novo" href="#cta">Sou Novo Aqui <span aria-hidden="true">→</span></a>
                 <a class="btn-ver-cultos" href="#programacao">Ver os cultos <span aria-hidden="true">↓</span></a>
+            </div>
             </div>
         </section>
 
@@ -163,8 +166,10 @@
 
 
         <section id="versiculo" class="versiculo">
-            <h2 class="reveal">PALAVRA PARA HOJE</h2>
-            <h3 class="reveal">Um versículo <strong>para o seu dia</strong></h3>
+            <div class="cabeca">
+                <h2 class="reveal">PALAVRA PARA HOJE</h2>
+                <h3 class="reveal">Um versículo <strong>para o seu dia</strong></h3>
+            </div>
             <div class="versiculo-card reveal">
                 <button type="button" class="versiculo-botao" id="versiculo-botao" aria-expanded="false" aria-controls="versiculo-texto">
                     <i class="fa-solid fa-book-bible" aria-hidden="true"></i>Toque para receber o versículo de hoje
@@ -216,8 +221,10 @@
             </section>
 
             <section id="historia" class="historia">
-                <h2 class="reveal">NOSSA HISTÓRIA</h2>
-                <h3 class="reveal">Uma família que <strong>cresce junta</strong></h3>
+                <div class="cabeca">
+                    <h2 class="reveal">NOSSA HISTÓRIA</h2>
+                    <h3 class="reveal">Uma família que <strong>cresce junta</strong></h3>
+                </div>
                 <p class="historia-anos reveal"><span id="historia-anos" data-desde="2013">13</span> anos de história</p>
                 <ol class="linha-tempo">
                     <li class="reveal" data-marco="2013">
@@ -256,9 +263,11 @@
             </section>
 
             <section id="programacao" class="programacao">
-                <h2 class="reveal">PROGRAMAÇÃO DE CULTOS</h2>
-                <h3 class="reveal">Nossos <strong>cultos em Araçariguama</strong></h3>
-                <p class="secao-intro reveal">Cultos todo domingo e toda terça-feira no Jardim Brasil, em Araçariguama-SP. Venha como você é.</p>
+                <div class="cabeca">
+                    <h2 class="reveal">PROGRAMAÇÃO DE CULTOS</h2>
+                    <h3 class="reveal">Nossos <strong>cultos em Araçariguama</strong></h3>
+                    <p class="secao-intro reveal">Cultos todo domingo e toda terça-feira no Jardim Brasil, em Araçariguama-SP. Venha como você é.</p>
+                </div>
                 <div class="cultos">
                     <div class="cultos-grid reveal" data-dia="0" data-hora="09:00" data-nome="EBD">
                         <div class="culto-icone"><i class="fa-solid fa-book-open" aria-hidden="true"></i></div>
@@ -294,8 +303,10 @@
             </section>
 
             <section id="planeje" class="planeje" hidden>
-                <h2 class="reveal">PLANEJE SUA VISITA</h2>
-                <h3 class="reveal">Sua primeira vez em <strong>3 toques</strong></h3>
+                <div class="cabeca">
+                    <h2 class="reveal">PLANEJE SUA VISITA</h2>
+                    <h3 class="reveal">Sua primeira vez em <strong>3 toques</strong></h3>
+                </div>
                 <div class="planeje-card reveal">
                     <fieldset class="planeje-passo">
                         <legend>1. Quem vai com você?</legend>
@@ -315,8 +326,10 @@
             </section>
 
             <section id="galeria" class="galeria">
-                <h2 class="reveal">GALERIA</h2>
-                <h3 class="reveal">Nossa História em <strong>Imagens</strong></h3>
+                <div class="cabeca">
+                    <h2 class="reveal">GALERIA</h2>
+                    <h3 class="reveal">Nossa História em <strong>Imagens</strong></h3>
+                </div>
 
                 <div class="galeria-grid">
                     <div class="galeria-item reveal">
@@ -356,8 +369,10 @@
             </section>
 
             <section id="ministerios" class="ministerios">
-                <h2 class="reveal">MINISTÉRIOS</h2>
-                <h3 class="reveal">Nossa <strong>comunidade</strong> ativa</h3>
+                <div class="cabeca">
+                    <h2 class="reveal">MINISTÉRIOS</h2>
+                    <h3 class="reveal">Nossa <strong>comunidade</strong> ativa</h3>
+                </div>
                 <div class="ministerios-container">
                     <div class="ministerios-grid reveal" id="ministerio-louvor" data-ministerio="louvor">
                         <div class="imagem">
@@ -418,14 +433,18 @@
             </section>
 
             <section id="quiz" class="quiz" hidden>
-                <h2 class="reveal">QUIZ RÁPIDO</h2>
-                <h3 class="reveal">Qual <strong>ministério</strong> combina com você?</h3>
+                <div class="cabeca">
+                    <h2 class="reveal">QUIZ RÁPIDO</h2>
+                    <h3 class="reveal">Qual <strong>ministério</strong> combina com você?</h3>
+                </div>
                 <div class="quiz-card reveal" id="quiz-card"></div>
             </section>
 
             <section id="depoimentos" class="depoimentos">
-                <h2 class="reveal">HISTÓRIAS REAIS</h2>
-                <h3 class="reveal">O que as pessoas dizem sobre a IEJB</h3>
+                <div class="cabeca">
+                    <h2 class="reveal">HISTÓRIAS REAIS</h2>
+                    <h3 class="reveal">O que as pessoas dizem sobre a IEJB</h3>
+                </div>
                 <div class="depoimentos-container">
                     <div class="depoimentos-grid reveal">
                         <p>"Para mim, a IEJB significa ser uma vida a oferecer, para o Propósito Divino"</p>
@@ -447,8 +466,10 @@
             </section>
 
             <section id="eventos" class="eventos">
-                <h2 class="reveal">AGENDA</h2>
-                <h3 class="reveal">Próximos <strong>eventos</strong> da IEJB</h3>
+                <div class="cabeca">
+                    <h2 class="reveal">AGENDA</h2>
+                    <h3 class="reveal">Próximos <strong>eventos</strong> da IEJB</h3>
+                </div>
                 <p class="eventos-vazio reveal" id="eventos-vazio">Em breve novos eventos por aqui. Acompanhe as novidades no nosso <a href="https://www.instagram.com/iejbrasil/" target="_blank" rel="noopener noreferrer">Instagram</a>.</p>
                 <div class="eventos-container">
                     <!-- eventos-do-hub:inicio (gerado pelo IEJB Hub, app.iejb.com.br > Eventos. Não edite à mão:
@@ -519,8 +540,10 @@
             </section>
 
             <section id="domingo" class="domingo">
-                <h2 class="reveal">COMO É UM CULTO</h2>
-                <h3 class="reveal">O que esperar na sua <strong>primeira visita</strong></h3>
+                <div class="cabeca">
+                    <h2 class="reveal">COMO É UM CULTO</h2>
+                    <h3 class="reveal">O que esperar na sua <strong>primeira visita</strong></h3>
+                </div>
                 <!-- Foto de cada passo no "Veja como é um culto" (visita.js): data-foto, a versão
                      maior para telas de alta densidade (data-foto-grande) e a descrição (data-foto-alt) -->
                 <ol class="domingo-passos">
@@ -560,8 +583,10 @@
             <section id="cta" class="cta">
                 <div class="cta-container">
                     <div class="textos">
-                        <h2 class="reveal">Primeira vez em uma igreja evangélica?</h2>
-                        <h3 class="reveal">É simples <strong>começar</strong> na IEJB</h3>
+                        <div class="cabeca">
+                            <h2 class="reveal">Primeira vez em uma igreja evangélica?</h2>
+                            <h3 class="reveal">É simples <strong>começar</strong> na IEJB</h3>
+                        </div>
                         <p class="reveal">Sabemos que entrar em uma nova comunidade pode ser intimidador. Por isso
                             tornamos tudo muito tranquilo aqui em Araçariguama. <br>Faça parte da IEJB — a melhor Igreja
                             Evangélica de Araçariguama!</p>
@@ -595,9 +620,11 @@
             <!-- Convide alguém: para quem já frequenta. O visita.js gera os chips dos cultos,
                  o link do convite e a imagem para os Stories, e revela a seção -->
             <section id="convidar" class="convidar" hidden>
-                <h2 class="reveal">CONVIDE ALGUÉM</h2>
-                <h3 class="reveal">Traga alguém para <strong>vir com você</strong></h3>
-                <p class="secao-intro reveal">Já faz parte da IEJB? Escolha o culto e mande o convite pelo WhatsApp, pelas redes ou como imagem para os Stories.</p>
+                <div class="cabeca">
+                    <h2 class="reveal">CONVIDE ALGUÉM</h2>
+                    <h3 class="reveal">Traga alguém para <strong>vir com você</strong></h3>
+                    <p class="secao-intro reveal">Já faz parte da IEJB? Escolha o culto e mande o convite pelo WhatsApp, pelas redes ou como imagem para os Stories.</p>
+                </div>
                 <div class="convidar-card cartao-vidro reveal">
                     <div class="convidar-campo">
                         <label for="convidar-nome">Seu nome <span>(opcional)</span></label>
@@ -621,8 +648,10 @@
             </section>
 
             <section id="duvidas" class="duvidas">
-                <h2 class="reveal">DÚVIDAS FREQUENTES</h2>
-                <h3 class="reveal">O que <strong>visitantes</strong> costumam perguntar</h3>
+                <div class="cabeca">
+                    <h2 class="reveal">DÚVIDAS FREQUENTES</h2>
+                    <h3 class="reveal">O que <strong>visitantes</strong> costumam perguntar</h3>
+                </div>
                 <div class="duvidas-lista reveal">
                     <details>
                         <summary>Preciso me vestir de algum jeito?</summary>
@@ -652,8 +681,10 @@
             </section>
 
             <section id="localizacao" class="localizacao">
-                <h2 class="reveal">ONDE ESTAMOS</h2>
-                <h3 class="reveal">Venha nos <strong>visitar</strong></h3>
+                <div class="cabeca">
+                    <h2 class="reveal">ONDE ESTAMOS</h2>
+                    <h3 class="reveal">Venha nos <strong>visitar</strong></h3>
+                </div>
 
                 <div class="localizacao-container reveal">
                     <iframe

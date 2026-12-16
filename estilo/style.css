@@ -4,6 +4,27 @@
    → elementos flutuantes → página da galeria → páginas legais → movimento
    ========================================================================= */
 
+/* Fraunces (OFL, estilo/fontes/LICENSE-fraunces.txt): serifada variável com tamanho
+   óptico (opsz). Servida pelo próprio site, só o subconjunto latino: some a ida ao
+   Google Fonts (mais rápido e nenhum dado do visitante sai para terceiros) */
+@font-face {
+    font-family: 'Fraunces';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(fontes/fraunces.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'Fraunces';
+    font-style: italic;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url(fontes/fraunces-italico.woff2) format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
     /* Marca */
     --principal: #8F0D0B;
@@ -13,16 +34,20 @@
     --background: #FDFAF5;
     --fundo-rosado: #F6EEEC;
     --rosa: #f2b8b5;
+    /* Noite quente do hero: quase preto, puxado para o vinho */
+    --noite: #170504;
+    /* Luz que sai da porta aberta (vela/entardecer) */
+    --luz: #f4c58f;
 
     /* Texto (tons usados pela Apple) */
     --texto: #1d1d1f;
     --texto-2: #545458;
     --texto-vinho: #3a0a09;
 
-    /* Fontes: Playfair nos títulos e a fonte do próprio sistema no resto
+    /* Fontes: Fraunces nos títulos e a fonte do próprio sistema no resto
        (SF Pro no iPhone/Mac, Segoe UI no Windows, Roboto no Android) */
     --fonte-texto: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --fonte-titulo: 'Playfair Display', Georgia, serif;
+    --fonte-titulo: 'Fraunces', Georgia, serif;
     --fonte-logo: 'Oswald', var(--fonte-texto);
 
     /* Vidro */
@@ -841,9 +866,22 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     }
 }
 
-/* ===== Hero ===== */
+/* ===== Hero: a porta aberta =====
+   Abre numa noite quente com a foto da igreja dentro de uma porta em arco, de onde sai
+   luz. Ao rolar, a porta se abre até a foto ocupar a tela toda ("de braços abertos") e
+   só então o texto vai embora. O palco (.hero-palco) fica preso enquanto isso acontece.
+   A geometria da porta mora em --porta (inset) e --porta-raio (arco), por tamanho de tela.
+   Sem suporte a animação por rolagem, o script.js manda --h (rolagem / altura da tela) e
+   o bloco @supports not, no fim do arquivo, desenha o mesmo com calc(). Sem nada disso
+   (sem JS no Firefox, modo leve, impressão), a porta já aparece aberta. */
 
 .hero {
+    position: relative;
+    color: white;
+    background-color: var(--noite);
+}
+
+.hero-palco {
     position: relative;
     isolation: isolate;
     overflow: hidden;
@@ -851,37 +889,153 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     flex-direction: column;
     justify-content: flex-end;
     min-height: 600px;
-    min-height: max(560px, min(100svh, 880px));
-    padding: 120px clamp(20px, 6vw, 80px) clamp(56px, 9vh, 104px);
-    color: white;
-    background-color: var(--principal-escuro);
+    min-height: max(560px, min(100svh, 940px));
+    padding: 120px clamp(20px, 6vw, 88px) clamp(48px, 9vh, 104px);
+    /* Luz quente saindo da porta, derramada no chão escuro */
+    background:
+        radial-gradient(38% 60% at var(--luz-x, 73%) 62%, rgba(244, 197, 143, 0.20), transparent 70%),
+        radial-gradient(70% 45% at var(--luz-x, 73%) 100%, rgba(191, 38, 43, 0.30), transparent 70%),
+        var(--noite);
+
+    /* Porta: lado direito no computador */
+    --porta-t: 15svh;
+    --porta-r: 7vw;
+    --porta-b: 11svh;
+    --porta-l: 55vw;
+    --porta-raio: 19vw;
 }
 
-/* A foto fica num pseudo-elemento para poder fazer o zoom lento de entrada */
-.hero::before {
-    content: '';
+.hero-porta {
     position: absolute;
     inset: 0;
     z-index: -2;
-    background: url(../images/iejb-principal.webp) center / cover no-repeat;
-    animation: heroZoom 2.4s var(--ease-out) both;
+    clip-path: inset(var(--porta-t) var(--porta-r) var(--porta-b) var(--porta-l) round var(--porta-raio) var(--porta-raio) 18px 18px);
 }
 
-/* Escurece em cima (header), à esquerda (texto) e funde com a seção de baixo */
-.hero::after {
+/* Moldura de luz em volta da porta: borda fina e quente, desenhada por fora do recorte */
+.hero-palco::before {
+    content: '';
+    position: absolute;
+    inset: var(--porta-t) var(--porta-r) var(--porta-b) var(--porta-l);
+    z-index: -3;
+    border-radius: var(--porta-raio) var(--porta-raio) 18px 18px;
+    box-shadow: 0 0 0 1px rgba(244, 197, 143, 0.35), 0 0 80px 10px rgba(244, 197, 143, 0.16);
+}
+
+/* A foto. As duas folhas da porta se abrem do centro para os lados na chegada
+   (clip-path) enquanto a foto assenta com um zoom lento (scale) */
+.hero-porta::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url(../images/iejb-principal.webp) 62% center / cover no-repeat;
+    animation: heroZoom 2.4s var(--ease-out) both, portasAbrem 1.5s 0.15s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* Um tom de luz amarela por cima da foto: casa com a noite em volta da porta */
+.hero-porta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(244, 197, 143, 0.10), rgba(60, 10, 6, 0.28));
+    mix-blend-mode: multiply;
+    pointer-events: none;
+}
+
+@keyframes portasAbrem {
+    from {
+        clip-path: inset(0 50%);
+    }
+
+    to {
+        clip-path: inset(0 0);
+    }
+}
+
+/* Véu para o texto continuar legível quando a foto ocupa a tela. Em repouso ele não
+   aparece: o texto está sobre a noite, não sobre a foto */
+.hero-palco::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
+    opacity: var(--veu, 0);
     background:
-        linear-gradient(180deg, rgba(10, 0, 0, 0.55) 0%, rgba(10, 0, 0, 0.2) 30%, rgba(30, 2, 2, 0.6) 70%, var(--principal-escuro) 100%),
-        linear-gradient(90deg, rgba(10, 0, 0, 0.55), transparent 75%);
+        linear-gradient(180deg, rgba(10, 0, 0, 0.55) 0%, rgba(10, 0, 0, 0.15) 32%, rgba(23, 5, 4, 0.7) 72%, var(--noite) 100%),
+        linear-gradient(90deg, rgba(10, 0, 0, 0.6), transparent 70%);
+    pointer-events: none;
+}
+
+@media (max-width: 999px), (orientation: portrait) {
+    /* Celular e tablet em pé: a porta fica em cima, no centro, e o texto embaixo */
+    .hero-palco {
+        --porta-t: 96px;
+        --porta-r: 15vw;
+        --porta-b: 56svh;
+        --porta-l: 15vw;
+        --porta-raio: 35vw;
+        --luz-x: 50%;
+        min-height: max(620px, 100svh);
+        background:
+            radial-gradient(60% 40% at 50% 26%, rgba(244, 197, 143, 0.20), transparent 70%),
+            radial-gradient(90% 40% at 50% 100%, rgba(191, 38, 43, 0.28), transparent 70%),
+            var(--noite);
+    }
+}
+
+@media (max-width: 999px) and (orientation: portrait) and (min-width: 600px) {
+    .hero-palco {
+        --porta-t: 110px;
+        --porta-r: 24vw;
+        --porta-b: 50svh;
+        --porta-l: 24vw;
+        --porta-raio: 26vw;
+    }
+}
+
+/* Com o card do convite (ou da visita marcada) o texto cresce: a porta encolhe para cima */
+@media (max-width: 999px) and (orientation: portrait) {
+    .hero-palco:has(.hero-visita) {
+        --porta-b: 70svh;
+        --porta-l: 26vw;
+        --porta-r: 26vw;
+        --porta-raio: 24vw;
+    }
+}
+
+/* Celular baixinho (SE, 320px): o texto ocupa quase tudo, a porta vira uma janela em cima */
+@media (max-height: 700px) and (orientation: portrait) {
+    .hero-palco {
+        --porta-t: 84px;
+        --porta-r: 24vw;
+        --porta-b: 74svh;
+        --porta-l: 24vw;
+        --porta-raio: 26vw;
+    }
 }
 
 @media (max-width: 700px) and (orientation: portrait) {
-    .hero::before {
+    .hero-porta::before {
         background-image: url(../images/iejb-principal-retrato.webp);
+        /* A foto em pé tem parede no alto e as pessoas embaixo: ampliada e ancorada no pé,
+           a porta mostra os rostos (e, aberta, a tela fica com as pessoas, não com o teto) */
+        background-size: auto 140%;
+        background-position: 45% 100%;
     }
+}
+
+/* Modo leve e impressão: porta aberta e parada, como uma foto de capa comum */
+.leve .hero-palco {
+    --porta-t: 0px;
+    --porta-r: 0px;
+    --porta-b: 0px;
+    --porta-l: 0px;
+    --porta-raio: 0px;
+    --veu: 1;
+}
+
+.leve .hero-palco::before {
+    display: none;
 }
 
 @keyframes heroZoom {
@@ -895,7 +1049,13 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
 }
 
 .hero .textos {
-    max-width: 680px;
+    max-width: min(46vw, 700px);
+}
+
+@media (max-width: 999px), (orientation: portrait) {
+    .hero .textos {
+        max-width: 640px;
+    }
 }
 
 /* Entrada do texto do hero: só desliza (sem opacity 0 nem blur), assim o
@@ -915,31 +1075,37 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     }
 }
 
+/* Endereço como uma linha de crédito de filme, acima do título */
+.hero .textos {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
 .hero h2 {
     font-family: var(--fonte-titulo);
-    font-size: clamp(42px, 6.4vw, 80px);
-    line-height: 1.04;
-    font-weight: 700;
-    letter-spacing: -0.02em;
+    font-size: clamp(44px, 5.9vw, 92px);
+    font-optical-sizing: auto;
+    line-height: 0.98;
+    font-weight: 560;
+    letter-spacing: -0.03em;
     text-wrap: balance;
 }
 
+/* A palavra que importa: itálico na cor da luz da porta, sem degradê */
 .hero h2 strong {
-    padding-right: 0.08em;
-    color: #ff6b6b;
-    background-image: linear-gradient(100deg, #ff9a8b, #e0474c 60%, #ff7a59);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-style: italic;
+    font-weight: 400;
+    color: var(--luz);
 }
 
 .hero .hero-sub {
-    max-width: 540px;
-    margin-top: 18px;
-    font-size: clamp(17px, 1.6vw, 21px);
+    max-width: 520px;
+    margin-top: 22px;
+    font-size: clamp(17px, 1.5vw, 20px);
     line-height: 1.45;
     font-weight: 400;
-    color: rgba(255, 255, 255, 0.84);
+    color: rgba(255, 255, 255, 0.78);
 }
 
 .hero .buttons {
@@ -953,6 +1119,25 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     min-height: 50px;
     padding: 14px 26px;
     font-size: 17px;
+}
+
+@media (max-width: 700px) {
+    .hero h2 {
+        font-size: clamp(38px, 11vw, 52px);
+    }
+
+    .hero .hero-sub {
+        margin-top: 14px;
+        font-size: 16px;
+    }
+
+    .hero .proximo-culto {
+        margin-top: 16px;
+    }
+
+    .hero .buttons {
+        margin-top: 20px;
+    }
 }
 
 /* Próximo culto: chip de vidro sobre a foto */
@@ -1022,7 +1207,8 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
 
 .brand {
     padding: clamp(48px, 7vw, 88px) 20px;
-    background-color: var(--principal-escuro);
+    /* Continua a noite do hero (o primeiro ato é um só), com a brasa vermelha no pé */
+    background: radial-gradient(70% 60% at 50% 100%, rgba(143, 13, 11, 0.45), transparent 70%), var(--noite);
     color: white;
     text-align: center;
 }
@@ -1148,9 +1334,25 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     color: white;
 }
 
-/* Rótulo pequeno acima do título (estilo "eyebrow" da Apple) */
-:is(.versiculo, .historia, .programacao, .planeje, .galeria, .ministerios, .quiz,
-    .depoimentos, .eventos, .domingo, .duvidas, .localizacao) > h2,
+/* Cabeçalho editorial das seções (.cabeca = h2 rótulo + h3 título + intro opcional).
+   Em vez de tudo centralizado igual, cada seção abre como um capítulo de boletim: um fio
+   fino em cima, o número e o rótulo à esquerda e o título grande alinhado à esquerda.
+   O número é um contador de CSS: seções escondidas (hidden = display none) não contam,
+   então a numeração continua certa quando o JS revela o Planeje ou o Quiz. */
+main {
+    counter-reset: capitulo;
+}
+
+.cabeca {
+    counter-increment: capitulo;
+    width: min(1120px, 100%);
+    margin: 0 auto clamp(36px, 5vw, 64px);
+    padding-top: 18px;
+    border-top: 1px solid rgba(58, 10, 9, 0.16);
+    text-align: left;
+}
+
+.cabeca > h2,
 .quem-somos .rotulo,
 .quiz-rotulo,
 .pagina-legal .label {
@@ -1161,43 +1363,144 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--principal-brighter);
+}
+
+.quiz-rotulo,
+.pagina-legal .label {
     text-align: center;
 }
 
-:is(.versiculo, .historia, .programacao, .planeje, .galeria, .ministerios, .quiz,
-    .depoimentos, .eventos, .domingo, .duvidas, .localizacao) > h3 {
-    max-width: 900px;
-    margin-bottom: clamp(32px, 4vw, 52px);
+/* "01", "02"…: em itálico da serifada, como numeração de capítulo */
+.cabeca > h2::before {
+    content: counter(capitulo, decimal-leading-zero) / '';
+    display: inline-block;
+    min-width: 2.4em;
+    margin-right: 0.6em;
     font-family: var(--fonte-titulo);
-    font-size: clamp(32px, 4.6vw, 52px);
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--principal);
-    text-align: center;
+    font-size: 1.35em;
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.cabeca > h3 {
+    max-width: 16ch;
+    font-family: var(--fonte-titulo);
+    font-optical-sizing: auto;
+    font-size: clamp(36px, 5.2vw, 68px);
+    line-height: 1.02;
+    font-weight: 560;
+    letter-spacing: -0.028em;
+    color: var(--texto-vinho);
     text-wrap: balance;
 }
 
+.cabeca > h3 strong {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--principal);
+}
+
 .secao-intro {
-    max-width: 620px;
-    margin: calc(clamp(32px, 4vw, 52px) * -0.55) auto clamp(32px, 4vw, 48px);
+    max-width: 520px;
+    margin-top: 18px;
     font-size: 18px;
     line-height: 1.55;
     color: var(--texto-2);
-    text-align: center;
     text-wrap: pretty;
 }
 
-:is(.galeria, .depoimentos, .domingo) > h2 {
+/* Computador: rótulo numa coluna estreita e título na larga, como uma página de revista */
+@media (min-width: 900px) {
+    .cabeca {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 1fr);
+        column-gap: 32px;
+        align-items: start;
+    }
+
+    .cabeca > h2 {
+        padding-top: 0.9em;
+    }
+
+    .cabeca > .secao-intro {
+        grid-column: 2;
+    }
+
+    /* Seções curtas viram duas colunas: o cabeçalho fica preso à esquerda enquanto o
+       conteúdo (versículo, perguntas, formulário) passa à direita */
+    :is(.versiculo, .planeje, .quiz, .duvidas) {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        column-gap: clamp(32px, 5vw, 80px);
+        align-items: start;
+        justify-items: stretch;
+        /* O fundo vai de ponta a ponta; o conteúdo fica nos mesmos 1120px das outras */
+        padding-inline: max(20px, (100% - 1120px) / 2);
+    }
+
+    :is(.versiculo, .planeje, .quiz, .duvidas) > .cabeca {
+        grid-column: 1;
+        grid-row: 1 / span 6;
+        display: block;
+        width: auto;
+        margin: 0;
+        position: sticky;
+        top: 120px;
+    }
+
+    :is(.versiculo, .planeje, .quiz, .duvidas) > .cabeca > h2 {
+        padding-top: 0;
+    }
+
+    :is(.versiculo, .planeje, .quiz, .duvidas) > .cabeca > h3 {
+        margin-top: 18px;
+        font-size: clamp(36px, 4.2vw, 56px);
+    }
+
+    :is(.versiculo, .planeje, .quiz, .duvidas) > :not(.cabeca) {
+        grid-column: 2;
+        width: 100%;
+        max-width: none;
+        margin-inline: 0;
+    }
+}
+
+/* Seções escuras: fio, número e título claros */
+:is(.galeria, .depoimentos, .domingo) .cabeca {
+    border-top-color: rgba(255, 255, 255, 0.2);
+}
+
+:is(.galeria, .depoimentos, .domingo) .cabeca > h2 {
     color: var(--rosa);
 }
 
-:is(.galeria, .depoimentos, .domingo) > h3 {
+:is(.galeria, .depoimentos, .domingo) .cabeca > h3 {
     color: white;
 }
 
-:is(.galeria, .depoimentos, .domingo) strong {
-    color: var(--rosa);
+:is(.galeria, .depoimentos, .domingo) strong,
+:is(.galeria, .depoimentos, .domingo) .cabeca > h3 strong {
+    color: var(--luz);
+}
+
+/* Na chamada "Primeira vez" o cabeçalho mora na coluna de texto: sem número nem fio */
+.cta .cabeca {
+    counter-increment: none;
+    display: block;
+    width: auto;
+    margin: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.cta .cabeca > h2::before {
+    content: none;
+}
+
+:is(.galeria, .depoimentos, .domingo) .secao-intro {
+    color: rgba(255, 255, 255, 0.75);
 }
 
 /* ===== Versículo do dia ===== */
@@ -1340,11 +1643,19 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
 
 .quem-somos .textos h2 {
     font-family: var(--fonte-titulo);
-    font-size: clamp(32px, 3.8vw, 46px);
-    line-height: 1.12;
-    letter-spacing: -0.015em;
-    color: var(--principal);
+    font-optical-sizing: auto;
+    font-size: clamp(34px, 4vw, 52px);
+    line-height: 1.04;
+    font-weight: 560;
+    letter-spacing: -0.028em;
+    color: var(--texto-vinho);
     text-wrap: balance;
+}
+
+.quem-somos .textos h2 strong {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--principal);
 }
 
 .quem-somos .textos > p:not(.rotulo) {
@@ -1367,6 +1678,42 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
 .cta .textos ul li {
     padding: 16px 18px;
     border-radius: var(--raio-m);
+}
+
+/* Em Quem somos os valores são linhas de texto separadas por fios, não cartões */
+.quem-somos .textos ul {
+    gap: 0;
+    border-top: 1px solid rgba(58, 10, 9, 0.14);
+}
+
+.quem-somos .textos ul li {
+    padding: 18px 0;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(58, 10, 9, 0.14);
+    background: none;
+    box-shadow: none;
+}
+
+.quem-somos .textos ul li h3 {
+    font-family: var(--fonte-titulo);
+    font-size: 22px;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--texto-vinho);
+}
+
+.quem-somos .textos ul li h3 > i {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: none;
+    box-shadow: inset 0 0 0 1px rgba(143, 13, 11, 0.3);
+    color: var(--principal);
+    font-size: 13px;
+}
+
+.quem-somos .textos ul li p {
+    margin-left: 42px;
 }
 
 .quem-somos .textos ul li h3,
@@ -1596,65 +1943,103 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     }
 }
 
-/* ===== Programação de cultos ===== */
+/* ===== Programação de cultos: quadro de horários =====
+   Em vez de três cartões com ícone, um quadro como os horários pintados na parede de
+   uma igreja: a hora é o elemento principal, grande na serifada; colunas separadas por
+   fios finos. O culto que vem a seguir ganha o selo "Próximo" e o fio vermelho em cima. */
 
 .programacao .cultos {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    max-width: 1040px;
+    max-width: 1120px;
+    border-top: 1px solid rgba(58, 10, 9, 0.16);
+    border-bottom: 1px solid rgba(58, 10, 9, 0.16);
 }
 
 .programacao .cultos .cultos-grid {
     position: relative;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    padding: 32px 26px 30px;
-    border-radius: var(--raio-l);
-    text-align: center;
-    transition: transform 0.6s var(--mola), box-shadow 0.4s ease;
+    align-items: flex-start;
+    padding: 36px clamp(20px, 3vw, 40px) 40px;
+    border-radius: 0;
+    text-align: left;
+    /* Tira o material de vidro dos cards: aqui é papel, não cartão */
+    background: none;
+    border: 0;
+    box-shadow: none;
+    transition: background-color 0.4s ease;
+}
+
+.programacao .cultos .cultos-grid + .cultos-grid {
+    border-left: 1px solid rgba(58, 10, 9, 0.16);
 }
 
 .programacao .cultos .cultos-grid:hover {
-    transform: translateY(-6px);
-    box-shadow: var(--brilho), var(--sombra-3);
+    background-color: rgba(255, 255, 255, 0.45);
 }
 
-.programacao .cultos .cultos-grid .culto-icone {
-    width: 64px;
-    height: 64px;
-    display: grid;
-    place-items: center;
-    margin-bottom: 18px;
-    border-radius: 20px;
-    background-image: linear-gradient(145deg, #d13a40, var(--principal));
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 8px 20px rgba(143, 13, 11, 0.28);
+/* Fio que se acende em cima do culto ao passar o mouse e no próximo culto */
+.programacao .cultos .cultos-grid > .culto-icone {
+    display: none;
 }
 
-.programacao .cultos .cultos-grid .culto-icone i {
-    margin: 0;
-    font-size: 26px;
-    color: white;
+.programacao .cultos .cultos-grid::before {
+    content: '';
+    position: absolute;
+    top: -1px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: var(--principal-brighter);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease-out);
+}
+
+.programacao .cultos .cultos-grid:hover::before,
+.programacao .cultos .cultos-grid.proximo::before {
+    transform: scaleX(1);
 }
 
 .programacao .cultos .cultos-grid .culto-dia {
+    order: -2;
     font-size: 12px;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--principal-brighter);
 }
 
-.programacao .cultos .cultos-grid h4 {
-    margin-top: 6px;
+/* A hora, enorme */
+.programacao .cultos .cultos-grid .culto-hora {
+    order: -1;
+    display: block;
+    margin: 6px 0 14px;
+    padding: 0;
+    background: none;
     font-family: var(--fonte-titulo);
-    font-size: 30px;
+    font-optical-sizing: auto;
+    font-size: clamp(64px, 7vw, 104px);
+    line-height: 0.9;
+    font-weight: 400;
+    letter-spacing: -0.04em;
+    color: var(--texto-vinho);
+    font-variant-numeric: lining-nums;
+}
+
+.programacao .cultos .cultos-grid .culto-hora i {
+    display: none;
+}
+
+.programacao .cultos .cultos-grid h4 {
+    font-family: var(--fonte-titulo);
+    font-size: 26px;
     line-height: 1.15;
     font-style: italic;
-    font-weight: 600;
-    color: var(--texto);
+    font-weight: 450;
+    color: var(--principal);
 }
 
 /* "EBD" tem o nome por extenso no title; sem o pontilhado padrão do navegador */
@@ -1662,47 +2047,71 @@ abbr[title] {
     text-decoration: none;
 }
 
-.programacao .cultos .cultos-grid .culto-hora {
-    display: inline-flex;
-    align-items: center;
-    margin-top: 12px;
-    padding: 6px 14px;
-    border-radius: var(--raio-capsula);
-    background-color: rgba(191, 38, 43, 0.1);
-    color: var(--principal-brighter);
-    font-size: 15px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-}
-
-.programacao .cultos .cultos-grid .culto-hora i {
-    margin-right: 6px;
-}
-
 .programacao .cultos .cultos-grid p:last-child {
-    margin-top: 16px;
+    margin-top: 12px;
+    max-width: 34ch;
     font-size: 15px;
     line-height: 1.55;
     color: var(--texto-2);
 }
 
 .programacao .cultos .cultos-grid.proximo {
-    box-shadow: 0 0 0 2px var(--principal-brighter), var(--brilho), var(--sombra-3);
+    box-shadow: none;
+    background-color: rgba(255, 255, 255, 0.55);
 }
 
-.cultos-grid.proximo::before {
-    content: 'PRÓXIMO';
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    padding: 4px 10px;
+/* Selo "Próximo" ao lado do dia (o ::before agora é o fio) */
+.programacao .cultos .cultos-grid.proximo .culto-dia::after {
+    content: 'Próximo';
+    margin-left: 10px;
+    padding: 3px 9px;
     border-radius: var(--raio-capsula);
     background-color: var(--principal-brighter);
     color: white;
     font-size: 10px;
-    font-weight: 700;
     letter-spacing: 0.1em;
-    box-shadow: 0 4px 10px rgba(191, 38, 43, 0.3);
+    text-transform: uppercase;
+    vertical-align: 1px;
+}
+
+@media (max-width: 760px) {
+    .programacao .cultos {
+        grid-template-columns: 1fr;
+    }
+
+    .programacao .cultos .cultos-grid + .cultos-grid {
+        border-left: 0;
+        border-top: 1px solid rgba(58, 10, 9, 0.16);
+    }
+
+    /* No celular, hora e nome lado a lado: a lista fica curta */
+    .programacao .cultos .cultos-grid {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 18px;
+        align-items: baseline;
+        padding: 24px 4px 26px;
+    }
+
+    .programacao .cultos .cultos-grid .culto-dia {
+        grid-column: 1 / -1;
+    }
+
+    .programacao .cultos .cultos-grid .culto-hora {
+        grid-row: 2 / span 2;
+        margin: 4px 0 0;
+        font-size: 64px;
+    }
+
+    .programacao .cultos .cultos-grid h4 {
+        grid-column: 2;
+        font-size: 23px;
+    }
+
+    .programacao .cultos .cultos-grid p:last-child {
+        grid-column: 2;
+        margin-top: 6px;
+    }
 }
 
 /* ===== Planeje sua visita e quiz ===== */
@@ -2376,16 +2785,19 @@ abbr[title] {
 .cta .textos h2 {
     font-size: 17px;
     font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
     color: var(--principal-brighter);
 }
 
 .cta .textos h3 {
+    max-width: none;
     margin: 6px 0 18px;
     font-family: var(--fonte-titulo);
-    font-size: clamp(34px, 4.4vw, 50px);
-    line-height: 1.1;
-    letter-spacing: -0.015em;
-    color: var(--principal);
+    font-size: clamp(36px, 4.6vw, 56px);
+    line-height: 1.04;
+    letter-spacing: -0.028em;
+    color: var(--texto-vinho);
     text-wrap: balance;
 }
 
@@ -2986,30 +3398,7 @@ footer .footer-copyright {
     background: var(--aurora), var(--fundo-rosado);
 }
 
-/* Mesmo rótulo e título das outras seções */
-.convidar > h2 {
-    margin-bottom: 10px;
-    font-family: var(--fonte-texto);
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--principal-brighter);
-    text-align: center;
-}
-
-.convidar > h3 {
-    max-width: 900px;
-    margin-bottom: clamp(32px, 4vw, 52px);
-    font-family: var(--fonte-titulo);
-    font-size: clamp(32px, 4.6vw, 52px);
-    line-height: 1.1;
-    font-weight: 700;
-    letter-spacing: -0.015em;
-    color: var(--principal);
-    text-align: center;
-    text-wrap: balance;
-}
+/* O cabeçalho é o mesmo .cabeca das outras seções */
 
 .convidar-card {
     width: 100%;
@@ -5168,6 +5557,32 @@ html:not(.js) .album-apresentar {
     }
 }
 
+/* A porta vira a tela inteira; --veu é uma propriedade registrada (@property) para
+   poder ser animada. O brilho da moldura apaga junto */
+@keyframes portaAbre {
+    to {
+        clip-path: inset(0 0 0 0 round 0 0 0 0);
+    }
+}
+
+@property --veu {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@keyframes veuAparece {
+    to {
+        --veu: 1;
+    }
+}
+
+@keyframes brilhoSome {
+    to {
+        opacity: 0;
+    }
+}
+
 @keyframes heroTextoSai {
     to {
         transform: translateY(-12vh);
@@ -5234,17 +5649,46 @@ html:not(.js) .album-apresentar {
         animation-range: cover 0% cover 35%;
     }
 
-    html:not(.leve) .hero::before {
-        animation: heroZoom 2.4s var(--ease-out) both, heroFotoAfasta linear both;
-        animation-timeline: auto, scroll(root);
-        animation-range: normal, 0 100svh;
+    /* A porta: o hero fica 80svh mais alto e o palco gruda no topo enquanto ela se abre
+       (0 a 55svh de rolagem); o texto só sai depois (50 a 95svh) e a foto se afasta
+       quando o palco solta (80 a 180svh) */
+    html:not(.leve) .hero {
+        height: calc(max(620px, 100svh) + 80svh);
+    }
+
+    html:not(.leve) .hero-palco {
+        position: sticky;
+        top: 0;
+        height: max(620px, 100svh);
+        min-height: 0;
+        animation: veuAparece linear both;
+        animation-timeline: scroll(root);
+        animation-range: 4svh 40svh;
+    }
+
+    html:not(.leve) .hero-porta {
+        animation: portaAbre linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 55svh;
+    }
+
+    html:not(.leve) .hero-palco::before {
+        animation: brilhoSome linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 30svh;
+    }
+
+    html:not(.leve) .hero-porta::before {
+        animation: heroZoom 2.4s var(--ease-out) both, portasAbrem 1.5s 0.15s cubic-bezier(0.65, 0, 0.35, 1) both, heroFotoAfasta linear both;
+        animation-timeline: auto, auto, scroll(root);
+        animation-range: normal, normal, 80svh 180svh;
     }
 
     html:not(.leve) .hero .textos,
     html:not(.leve) .hero .buttons {
         animation: heroSobe 1s var(--ease-out) both, heroTextoSai linear both;
         animation-timeline: auto, scroll(root);
-        animation-range: normal, 0 75svh;
+        animation-range: normal, 50svh 95svh;
     }
 
     html:not(.leve) .hero .buttons {
@@ -5311,7 +5755,7 @@ html:not(.js) .album-apresentar {
 
 /* Plano B (Firefox e quem não tem animation-timeline): o script.js
    (rolagemSemTimeline) calcula --p de 0 a 1 em cada elemento conforme ele atravessa a
-   tela, e --h-foto/--h-texto no hero; aqui os mesmos efeitos são desenhados com isso */
+   tela, e --h (rolagem em telas) no hero; aqui os mesmos efeitos são desenhados com isso */
 @supports not (animation-timeline: view()) {
     .quem-somos .imagem img {
         scale: calc(1.15 - var(--p, 1) * 0.15);
@@ -5327,14 +5771,40 @@ html:not(.js) .album-apresentar {
         translate: 0 calc((var(--p, 0.5) * 16 - 8) * 1%);
     }
 
-    html:not(.leve) .hero::before {
-        transform: translateY(calc(var(--h-foto, 0) * 22%)) scale(calc(1 + var(--h-foto, 0) * 0.08));
+    /* --h vem do script.js (rolagem / altura da tela). Sem ele (sem JS) vale 2 e a porta
+       já aparece aberta. Só com o script rodando o palco gruda */
+    html.js:not(.leve) .hero {
+        height: calc(max(620px, 100svh) + 80svh);
+    }
+
+    html.js:not(.leve) .hero-palco {
+        position: sticky;
+        top: 0;
+        height: max(620px, 100svh);
+        min-height: 0;
+    }
+
+    html:not(.leve) .hero-palco {
+        --abre: clamp(0, var(--h, 2) / 0.55, 1);
+        --veu: clamp(0, (var(--h, 2) - 0.04) / 0.36, 1);
+    }
+
+    html:not(.leve) .hero-palco::before {
+        opacity: calc(1 - var(--abre) * 1.8);
+    }
+
+    html:not(.leve) .hero-porta {
+        clip-path: inset(calc(var(--porta-t) * (1 - var(--abre))) calc(var(--porta-r) * (1 - var(--abre))) calc(var(--porta-b) * (1 - var(--abre))) calc(var(--porta-l) * (1 - var(--abre))) round calc(var(--porta-raio) * (1 - var(--abre))) calc(var(--porta-raio) * (1 - var(--abre))) 18px 18px);
+    }
+
+    html:not(.leve) .hero-porta::before {
+        transform: translateY(calc(clamp(0, var(--h, 0) - 0.8, 1) * 22%)) scale(calc(1 + clamp(0, var(--h, 0) - 0.8, 1) * 0.08));
     }
 
     html:not(.leve) .hero .textos,
     html:not(.leve) .hero .buttons {
-        transform: translateY(calc(var(--h-texto, 0) * -12vh));
-        opacity: calc(1 - var(--h-texto, 0));
+        transform: translateY(calc(clamp(0, (var(--h, 0) - 0.5) / 0.45, 1) * -12vh));
+        opacity: calc(1 - clamp(0, (var(--h, 0) - 0.5) / 0.45, 1));
     }
 
     .domingo-passos::before {
@@ -5532,8 +6002,19 @@ html:not(.js) .album-apresentar {
         display: none !important;
     }
 
-    .hero {
+    .hero,
+    .hero-palco {
+        height: auto !important;
         min-height: auto;
+        position: static !important;
+    }
+
+    .hero-palco {
+        --porta-t: 0px;
+        --porta-r: 0px;
+        --porta-b: 0px;
+        --porta-l: 0px;
+        --porta-raio: 0px;
     }
 
     /* A digitação não acontece no papel: imprime o texto completo do molde */
