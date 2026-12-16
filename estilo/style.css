@@ -897,29 +897,37 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
         radial-gradient(70% 45% at var(--luz-x, 73%) 100%, rgba(191, 38, 43, 0.30), transparent 70%),
         var(--noite);
 
-    /* Porta: lado direito no computador */
-    --porta-t: 15svh;
-    --porta-r: 7vw;
-    --porta-b: 11svh;
-    --porta-l: 55vw;
-    --porta-raio: 19vw;
+    /* Porta: lado direito no computador, grande e encostada no chão (b = 0), como uma
+       porta de verdade. A borda esquerda passa um pouco por trás do título, que liga os dois */
+    --porta-t: 12svh;
+    --porta-r: 6vw;
+    --porta-b: 0px;
+    --porta-l: 44vw;
+    --porta-raio: 25vw;
 }
 
 .hero-porta {
     position: absolute;
     inset: 0;
     z-index: -2;
-    clip-path: inset(var(--porta-t) var(--porta-r) var(--porta-b) var(--porta-l) round var(--porta-raio) var(--porta-raio) 18px 18px);
+    clip-path: inset(var(--porta-t) var(--porta-r) var(--porta-b) var(--porta-l) round var(--porta-raio) var(--porta-raio) 0 0);
+    /* O pé da porta se dissolve de verdade (máscara, não um degradê pintado por cima):
+       assim aparece o chão por trás, com o brilho vermelho, sem emenda */
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--porta-b) - 32svh), transparent calc(100% - var(--porta-b)));
+    mask-image: linear-gradient(180deg, #000 calc(100% - var(--porta-b) - 32svh), transparent calc(100% - var(--porta-b)));
 }
 
-/* Moldura de luz em volta da porta: borda fina e quente, desenhada por fora do recorte */
+/* Luz que vaza em volta da porta: só o halo, sem contorno (o fio fino deixava a foto
+   com cara de recorte colado). Some no pé, onde a porta encontra o chão escuro */
 .hero-palco::before {
     content: '';
     position: absolute;
     inset: var(--porta-t) var(--porta-r) var(--porta-b) var(--porta-l);
     z-index: -3;
-    border-radius: var(--porta-raio) var(--porta-raio) 18px 18px;
-    box-shadow: 0 0 0 1px rgba(244, 197, 143, 0.35), 0 0 80px 10px rgba(244, 197, 143, 0.16);
+    border-radius: var(--porta-raio) var(--porta-raio) 0 0;
+    box-shadow: 0 -10px 90px 6px rgba(244, 197, 143, 0.18);
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+    mask-image: linear-gradient(180deg, #000 55%, transparent);
 }
 
 /* A foto. As duas folhas da porta se abrem do centro para os lados na chegada
@@ -932,13 +940,18 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     animation: heroZoom 2.4s var(--ease-out) both, portasAbrem 1.5s 0.15s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 
-/* Um tom de luz amarela por cima da foto: casa com a noite em volta da porta */
+/* A foto mergulha na noite: tom de lâmpada amarela e a borda esquerda escurece para o
+   título passar por cima. Os degradês seguem a geometria da
+   porta (--porta-l, --porta-b). Quando a porta abre de vez, o véu do palco assume e
+   isto apaga (1 - --veu), senão a faixa escura ficaria no meio da tela */
 .hero-porta::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(244, 197, 143, 0.10), rgba(60, 10, 6, 0.28));
-    mix-blend-mode: multiply;
+    opacity: calc(1 - var(--veu, 0));
+    background:
+        linear-gradient(90deg, rgba(23, 5, 4, 0.85) var(--porta-l), rgba(23, 5, 4, 0.35) calc(var(--porta-l) + 12vw), transparent calc(var(--porta-l) + 26vw)),
+        linear-gradient(180deg, rgba(244, 197, 143, 0.12), rgba(70, 12, 8, 0.32));
     pointer-events: none;
 }
 
@@ -969,11 +982,11 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
 @media (max-width: 999px), (orientation: portrait) {
     /* Celular e tablet em pé: a porta fica em cima, no centro, e o texto embaixo */
     .hero-palco {
-        --porta-t: 96px;
-        --porta-r: 15vw;
-        --porta-b: 56svh;
-        --porta-l: 15vw;
-        --porta-raio: 35vw;
+        --porta-t: 92px;
+        --porta-r: 12vw;
+        --porta-b: 34svh;
+        --porta-l: 12vw;
+        --porta-raio: 38vw;
         --luz-x: 50%;
         min-height: max(620px, 100svh);
         background:
@@ -983,11 +996,22 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     }
 }
 
+@media (max-width: 999px), (orientation: portrait) {
+    .hero-porta::after {
+        background:
+            linear-gradient(180deg, rgba(244, 197, 143, 0.12), rgba(70, 12, 8, 0.32));
+    }
+
+    .hero h2 {
+        text-shadow: 0 2px 24px rgba(23, 5, 4, 0.6);
+    }
+}
+
 @media (max-width: 999px) and (orientation: portrait) and (min-width: 600px) {
     .hero-palco {
         --porta-t: 110px;
         --porta-r: 24vw;
-        --porta-b: 50svh;
+        --porta-b: 36svh;
         --porta-l: 24vw;
         --porta-raio: 26vw;
     }
@@ -996,7 +1020,7 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
 /* Com o card do convite (ou da visita marcada) o texto cresce: a porta encolhe para cima */
 @media (max-width: 999px) and (orientation: portrait) {
     .hero-palco:has(.hero-visita) {
-        --porta-b: 70svh;
+        --porta-b: 60svh;
         --porta-l: 26vw;
         --porta-r: 26vw;
         --porta-raio: 24vw;
@@ -1008,7 +1032,7 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     .hero-palco {
         --porta-t: 84px;
         --porta-r: 24vw;
-        --porta-b: 74svh;
+        --porta-b: 64svh;
         --porta-l: 24vw;
         --porta-raio: 26vw;
     }
