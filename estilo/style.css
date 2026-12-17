@@ -866,19 +866,27 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     }
 }
 
-/* ===== Hero: a porta aberta =====
-   Abre numa noite quente com a foto da igreja dentro de uma porta em arco, de onde sai
-   luz. Ao rolar, a porta se abre até a foto ocupar a tela toda ("de braços abertos") e
-   só então o texto vai embora. O palco (.hero-palco) fica preso enquanto isso acontece.
-   A geometria da porta mora em --porta (inset) e --porta-raio (arco), por tamanho de tela.
-   Sem suporte a animação por rolagem, o script.js manda --h (rolagem / altura da tela) e
-   o bloco @supports not, no fim do arquivo, desenha o mesmo com calc(). Sem nada disso
-   (sem JS no Firefox, modo leve, impressão), a porta já aparece aberta. */
+/* ===== Hero imersiva: a luz =====
+   Estrutura: .hero (alto, só dá espaço de rolagem) > .hero-palco (preso, sticky) com a foto
+   (::before), o véu de luz (::after), .textos, .hero-sub e .buttons. O script.js
+   (heroImersiva) escreve no palco --p (rolagem 0 a 1), --luz-x/y/r (a luz que revela a foto)
+   e --hx/--hy (profundidade pelo mouse). Sem JS a hero é a foto inteira, acesa, sem espaço
+   extra de rolagem: a altura só cresce quando o script marca .hero.imersiva. */
 
 .hero {
     position: relative;
     color: white;
     background-color: var(--noite);
+}
+
+.hero.imersiva {
+    height: 230svh;
+}
+
+@media (max-width: 700px) {
+    .hero.imersiva {
+        height: 200svh;
+    }
 }
 
 .hero-palco {
@@ -891,176 +899,179 @@ header .mobile-menu[aria-expanded="true"] span:nth-child(3) {
     min-height: 600px;
     min-height: max(560px, min(100svh, 940px));
     padding: 120px clamp(20px, 6vw, 88px) clamp(48px, 9vh, 104px);
-    /* Luz quente saindo da porta, derramada no chão escuro */
-    background:
-        radial-gradient(38% 60% at var(--luz-x, 73%) 62%, rgba(244, 197, 143, 0.20), transparent 70%),
-        radial-gradient(70% 45% at var(--luz-x, 73%) 100%, rgba(191, 38, 43, 0.30), transparent 70%),
-        var(--noite);
-
-    /* Porta: lado direito no computador, grande e encostada no chão (b = 0), como uma
-       porta de verdade. A borda esquerda passa um pouco por trás do título, que liga os dois */
-    --porta-t: 12svh;
-    --porta-r: 6vw;
-    --porta-b: 0px;
-    --porta-l: 44vw;
-    --porta-raio: 25vw;
+    background-color: var(--noite);
 }
 
-.hero-porta {
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    clip-path: inset(var(--porta-t) var(--porta-r) var(--porta-b) var(--porta-l) round var(--porta-raio) var(--porta-raio) 0 0);
-    /* O pé da porta se dissolve de verdade (máscara, não um degradê pintado por cima):
-       assim aparece o chão por trás, com o brilho vermelho, sem emenda */
-    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--porta-b) - 32svh), transparent calc(100% - var(--porta-b)));
-    mask-image: linear-gradient(180deg, #000 calc(100% - var(--porta-b) - 32svh), transparent calc(100% - var(--porta-b)));
+.hero.imersiva .hero-palco {
+    position: sticky;
+    top: 0;
+    height: 100svh;
 }
 
-/* Luz que vaza em volta da porta: só o halo, sem contorno (o fio fino deixava a foto
-   com cara de recorte colado). Some no pé, onde a porta encontra o chão escuro */
+/* A foto, com zoom de entrada. Profundidade: o mouse (--hx/--hy) a empurra ao contrário do
+   texto; rolar a aproxima */
 .hero-palco::before {
     content: '';
     position: absolute;
-    inset: var(--porta-t) var(--porta-r) var(--porta-b) var(--porta-l);
-    z-index: -3;
-    border-radius: var(--porta-raio) var(--porta-raio) 0 0;
-    box-shadow: 0 -10px 90px 6px rgba(244, 197, 143, 0.18);
-    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
-    mask-image: linear-gradient(180deg, #000 55%, transparent);
-}
-
-/* A foto. As duas folhas da porta se abrem do centro para os lados na chegada
-   (clip-path) enquanto a foto assenta com um zoom lento (scale) */
-.hero-porta::before {
-    content: '';
-    position: absolute;
     inset: 0;
-    background: url(../images/iejb-principal.webp) 62% center / cover no-repeat;
-    animation: heroZoom 2.4s var(--ease-out) both, portasAbrem 1.5s 0.15s cubic-bezier(0.65, 0, 0.35, 1) both;
+    z-index: -2;
+    background: url(../images/iejb-principal.webp) center / cover no-repeat;
+    animation: heroZoom 2.4s var(--ease-out) both;
+    transform: translate3d(calc(var(--hx, 0) * -1.4%), calc(var(--hy, 0) * -1.1%), 0) scale(calc(1.06 + var(--p, 0) * 0.16));
+    will-change: transform;
 }
 
-/* A foto mergulha na noite: tom de lâmpada amarela e a borda esquerda escurece para o
-   título passar por cima. Os degradês seguem a geometria da
-   porta (--porta-l, --porta-b). Quando a porta abre de vez, o véu do palco assume e
-   isto apaga (1 - --veu), senão a faixa escura ficaria no meio da tela */
-.hero-porta::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    opacity: calc(1 - var(--veu, 0));
-    background:
-        linear-gradient(90deg, rgba(23, 5, 4, 0.85) var(--porta-l), rgba(23, 5, 4, 0.35) calc(var(--porta-l) + 12vw), transparent calc(var(--porta-l) + 26vw)),
-        linear-gradient(180deg, rgba(244, 197, 143, 0.12), rgba(70, 12, 8, 0.32));
-    pointer-events: none;
-}
-
-@keyframes portasAbrem {
-    from {
-        clip-path: inset(0 50%);
-    }
-
-    to {
-        clip-path: inset(0 0);
+@media (max-width: 700px) and (orientation: portrait) {
+    .hero-palco::before {
+        background-image: url(../images/iejb-principal-retrato.webp);
     }
 }
 
-/* Véu para o texto continuar legível quando a foto ocupa a tela. Em repouso ele não
-   aparece: o texto está sobre a noite, não sobre a foto */
+/* Véu da noite com um furo de luz (--luz-r) que segue o mouse e se abre ao rolar; por baixo
+   o brilho de brasa e, no fim, o escurecimento que dá leitura ao título e à frase */
 .hero-palco::after {
     content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    opacity: var(--veu, 0);
     background:
-        linear-gradient(180deg, rgba(10, 0, 0, 0.55) 0%, rgba(10, 0, 0, 0.15) 32%, rgba(23, 5, 4, 0.7) 72%, var(--noite) 100%),
-        linear-gradient(90deg, rgba(10, 0, 0, 0.6), transparent 70%);
+        radial-gradient(circle at var(--luz-x, 64%) var(--luz-y, 50%), rgba(255, 176, 102, 0.16) 0, transparent calc(var(--luz-r, 200vmax) * 0.8)),
+        radial-gradient(circle at var(--luz-x, 64%) var(--luz-y, 50%), transparent calc(var(--luz-r, 200vmax) * 0.3), rgba(23, 5, 4, 0.8) var(--luz-r, 200vmax)),
+        radial-gradient(ellipse at 50% 55%, rgba(23, 5, 4, calc(var(--p, 0) * 0.6)), transparent 72%),
+        linear-gradient(180deg, rgba(23, 5, 4, 0.55) 0%, rgba(23, 5, 4, 0.2) 30%, rgba(23, 5, 4, 0.6) 70%, var(--noite) 100%),
+        linear-gradient(90deg, rgba(23, 5, 4, 0.55), transparent 75%);
+}
+
+/* ----- Hero imersiva (o script.js, heroImersiva, escreve --p, --luz-* e --hx/--hy) ----- */
+
+.hero-selo {
+    margin-bottom: 18px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.hero-selo::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    margin-right: 12px;
+    vertical-align: middle;
+    background: currentColor;
+}
+
+/* Cada palavra do título sobe de trás da máscara (.palavra), em cascata */
+.hero h2 .palavra > :is(span, strong) {
+    animation: palavraSobe 1.2s cubic-bezier(0.19, 1, 0.22, 1) backwards;
+    animation-delay: calc(0.35s + var(--i) * 0.07s);
+}
+
+.hero h2 .palavra > strong {
+    display: inline-block;
+    transform-origin: 0 100%;
+}
+
+.hero-rolar {
+    display: none;
+}
+
+.hero.imersiva .hero-rolar {
+    position: absolute;
+    right: clamp(20px, 6vw, 80px);
+    bottom: clamp(24px, 5vh, 48px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.75);
+    opacity: calc(1 - var(--p, 0) * 10);
     pointer-events: none;
 }
 
-@media (max-width: 999px), (orientation: portrait) {
-    /* Celular e tablet em pé: a porta fica em cima, no centro, e o texto embaixo */
-    .hero-palco {
-        --porta-t: 92px;
-        --porta-r: 12vw;
-        --porta-b: 34svh;
-        --porta-l: 12vw;
-        --porta-raio: 38vw;
-        --luz-x: 50%;
-        min-height: max(620px, 100svh);
-        background:
-            radial-gradient(60% 40% at 50% 26%, rgba(244, 197, 143, 0.20), transparent 70%),
-            radial-gradient(90% 40% at 50% 100%, rgba(191, 38, 43, 0.28), transparent 70%),
-            var(--noite);
+@media (max-width: 700px) {
+    .hero.imersiva .hero-rolar {
+        display: none;
+    }
+
+    .hero-selo {
+        font-size: 11px;
+        letter-spacing: 0.12em;
     }
 }
 
-@media (max-width: 999px), (orientation: portrait) {
-    .hero-porta::after {
-        background:
-            linear-gradient(180deg, rgba(244, 197, 143, 0.12), rgba(70, 12, 8, 0.32));
-    }
-
-    .hero h2 {
-        text-shadow: 0 2px 24px rgba(23, 5, 4, 0.6);
-    }
+.hero-rolar i {
+    position: relative;
+    width: 1px;
+    height: 56px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.25);
 }
 
-@media (max-width: 999px) and (orientation: portrait) and (min-width: 600px) {
-    .hero-palco {
-        --porta-t: 110px;
-        --porta-r: 24vw;
-        --porta-b: 36svh;
-        --porta-l: 24vw;
-        --porta-raio: 26vw;
-    }
+.hero-rolar i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #fff;
+    animation: rolarLinha 2.2s var(--ease-ios) infinite;
 }
 
-/* Com o card do convite (ou da visita marcada) o texto cresce: a porta encolhe para cima */
-@media (max-width: 999px) and (orientation: portrait) {
-    .hero-palco:has(.hero-visita) {
-        --porta-b: 60svh;
-        --porta-l: 26vw;
-        --porta-r: 26vw;
-        --porta-raio: 24vw;
+@keyframes rolarLinha {
+    0% {
+        transform: translateY(-100%);
+    }
+
+    60%,
+    100% {
+        transform: translateY(100%);
     }
 }
 
-/* Celular baixinho (SE, 320px): o texto ocupa quase tudo, a porta vira uma janela em cima */
-@media (max-height: 700px) and (orientation: portrait) {
-    .hero-palco {
-        --porta-t: 84px;
-        --porta-r: 24vw;
-        --porta-b: 64svh;
-        --porta-l: 24vw;
-        --porta-raio: 26vw;
-    }
+/* Primeira cena: título, próximo culto e botões. Rolando, deslizam para cima e somem
+   (e saem do Tab); o mouse os move um pouco, ao contrário da foto */
+.hero.imersiva :is(.textos, .buttons) {
+    transform: translate3d(calc(var(--hx, 0) * 10px), calc(var(--hy, 0) * 7px - var(--p, 0) * 16vh), 0);
+    opacity: calc(1 - var(--p, 0) * 3);
 }
 
-@media (max-width: 700px) and (orientation: portrait) {
-    .hero-porta::before {
-        background-image: url(../images/iejb-principal-retrato.webp);
-        /* A foto em pé tem parede no alto e as pessoas embaixo: ampliada e ancorada no pé,
-           a porta mostra os rostos (e, aberta, a tela fica com as pessoas, não com o teto) */
-        background-size: auto 140%;
-        background-position: 45% 100%;
-    }
+.hero.imersiva .hero-palco[data-texto="fora"] :is(.textos, .buttons) {
+    visibility: hidden;
 }
 
-/* Modo leve e impressão: porta aberta e parada, como uma foto de capa comum */
-.leve .hero-palco {
-    --porta-t: 0px;
-    --porta-r: 0px;
-    --porta-b: 0px;
-    --porta-l: 0px;
-    --porta-raio: 0px;
-    --veu: 1;
+/* Segunda cena: com a sala acesa, a frase de boas-vindas ocupa o centro */
+html.js .hero.imersiva .hero-sub {
+    position: absolute;
+    inset: auto 0;
+    top: 50%;
+    translate: 0 -50%;
+    max-width: none;
+    margin: 0;
+    padding: 0 clamp(24px, 8vw, 140px);
+    text-align: center;
+    font-family: var(--fonte-titulo);
+    font-size: clamp(30px, 5.4vw, 72px);
+    line-height: 1.08;
+    font-weight: 560;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+    color: #fff;
+    opacity: calc((var(--p, 0) - 0.42) * 3.2);
+    transform: translateY(calc((1 - var(--p, 0)) * 6vh));
+    pointer-events: none;
 }
 
-.leve .hero-palco::before {
-    display: none;
+html.js .hero.imersiva .hero-sub strong {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--luz);
 }
+
 
 @keyframes heroZoom {
     from {
@@ -5572,48 +5583,6 @@ html:not(.js) .album-apresentar {
     }
 }
 
-/* Hero: ao rolar, a foto desce devagar e cresce, e o texto sobe e some antes dela,
-   a profundidade de camadas dos sites premiados. Usa transform (o zoom de entrada e o
-   heroSobe usam scale/translate soltos), então as duas animações se somam sem brigar */
-@keyframes heroFotoAfasta {
-    to {
-        transform: translateY(22%) scale(1.08);
-    }
-}
-
-/* A porta vira a tela inteira; --veu é uma propriedade registrada (@property) para
-   poder ser animada. O brilho da moldura apaga junto */
-@keyframes portaAbre {
-    to {
-        clip-path: inset(0 0 0 0 round 0 0 0 0);
-    }
-}
-
-@property --veu {
-    syntax: '<number>';
-    inherits: true;
-    initial-value: 0;
-}
-
-@keyframes veuAparece {
-    to {
-        --veu: 1;
-    }
-}
-
-@keyframes brilhoSome {
-    to {
-        opacity: 0;
-    }
-}
-
-@keyframes heroTextoSai {
-    to {
-        transform: translateY(-12vh);
-        opacity: 0;
-    }
-}
-
 /* A linha da história se desenha enquanto você desce por ela */
 @keyframes desenhaLinha {
     from {
@@ -5671,52 +5640,6 @@ html:not(.js) .album-apresentar {
         animation: secaoExpande linear both;
         animation-timeline: view();
         animation-range: cover 0% cover 35%;
-    }
-
-    /* A porta: o hero fica 80svh mais alto e o palco gruda no topo enquanto ela se abre
-       (0 a 55svh de rolagem); o texto só sai depois (50 a 95svh) e a foto se afasta
-       quando o palco solta (80 a 180svh) */
-    html:not(.leve) .hero {
-        height: calc(max(620px, 100svh) + 80svh);
-    }
-
-    html:not(.leve) .hero-palco {
-        position: sticky;
-        top: 0;
-        height: max(620px, 100svh);
-        min-height: 0;
-        animation: veuAparece linear both;
-        animation-timeline: scroll(root);
-        animation-range: 4svh 40svh;
-    }
-
-    html:not(.leve) .hero-porta {
-        animation: portaAbre linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 55svh;
-    }
-
-    html:not(.leve) .hero-palco::before {
-        animation: brilhoSome linear both;
-        animation-timeline: scroll(root);
-        animation-range: 0 30svh;
-    }
-
-    html:not(.leve) .hero-porta::before {
-        animation: heroZoom 2.4s var(--ease-out) both, portasAbrem 1.5s 0.15s cubic-bezier(0.65, 0, 0.35, 1) both, heroFotoAfasta linear both;
-        animation-timeline: auto, auto, scroll(root);
-        animation-range: normal, normal, 80svh 180svh;
-    }
-
-    html:not(.leve) .hero .textos,
-    html:not(.leve) .hero .buttons {
-        animation: heroSobe 1s var(--ease-out) both, heroTextoSai linear both;
-        animation-timeline: auto, scroll(root);
-        animation-range: normal, 50svh 95svh;
-    }
-
-    html:not(.leve) .hero .buttons {
-        animation-delay: 0.12s, 0s;
     }
 
     .linha-tempo,
@@ -5779,7 +5702,7 @@ html:not(.js) .album-apresentar {
 
 /* Plano B (Firefox e quem não tem animation-timeline): o script.js
    (rolagemSemTimeline) calcula --p de 0 a 1 em cada elemento conforme ele atravessa a
-   tela, e --h (rolagem em telas) no hero; aqui os mesmos efeitos são desenhados com isso */
+   tela, ; aqui os mesmos efeitos são desenhados com isso */
 @supports not (animation-timeline: view()) {
     .quem-somos .imagem img {
         scale: calc(1.15 - var(--p, 1) * 0.15);
@@ -5793,42 +5716,6 @@ html:not(.js) .album-apresentar {
     html:not(.leve) .ministerios .ministerios-container .ministerios-grid .imagem img {
         scale: 1.18;
         translate: 0 calc((var(--p, 0.5) * 16 - 8) * 1%);
-    }
-
-    /* --h vem do script.js (rolagem / altura da tela). Sem ele (sem JS) vale 2 e a porta
-       já aparece aberta. Só com o script rodando o palco gruda */
-    html.js:not(.leve) .hero {
-        height: calc(max(620px, 100svh) + 80svh);
-    }
-
-    html.js:not(.leve) .hero-palco {
-        position: sticky;
-        top: 0;
-        height: max(620px, 100svh);
-        min-height: 0;
-    }
-
-    html:not(.leve) .hero-palco {
-        --abre: clamp(0, var(--h, 2) / 0.55, 1);
-        --veu: clamp(0, (var(--h, 2) - 0.04) / 0.36, 1);
-    }
-
-    html:not(.leve) .hero-palco::before {
-        opacity: calc(1 - var(--abre) * 1.8);
-    }
-
-    html:not(.leve) .hero-porta {
-        clip-path: inset(calc(var(--porta-t) * (1 - var(--abre))) calc(var(--porta-r) * (1 - var(--abre))) calc(var(--porta-b) * (1 - var(--abre))) calc(var(--porta-l) * (1 - var(--abre))) round calc(var(--porta-raio) * (1 - var(--abre))) calc(var(--porta-raio) * (1 - var(--abre))) 18px 18px);
-    }
-
-    html:not(.leve) .hero-porta::before {
-        transform: translateY(calc(clamp(0, var(--h, 0) - 0.8, 1) * 22%)) scale(calc(1 + clamp(0, var(--h, 0) - 0.8, 1) * 0.08));
-    }
-
-    html:not(.leve) .hero .textos,
-    html:not(.leve) .hero .buttons {
-        transform: translateY(calc(clamp(0, (var(--h, 0) - 0.5) / 0.45, 1) * -12vh));
-        opacity: calc(1 - clamp(0, (var(--h, 0) - 0.5) / 0.45, 1));
     }
 
     .domingo-passos::before {
@@ -6033,12 +5920,23 @@ html:not(.js) .album-apresentar {
         position: static !important;
     }
 
-    .hero-palco {
-        --porta-t: 0px;
-        --porta-r: 0px;
-        --porta-b: 0px;
-        --porta-l: 0px;
-        --porta-raio: 0px;
+    .hero-rolar {
+        display: none !important;
+    }
+
+    .hero.imersiva :is(.textos, .buttons) {
+        transform: none;
+        opacity: 1;
+        visibility: visible !important;
+    }
+
+    html.js .hero.imersiva .hero-sub {
+        position: static;
+        translate: none;
+        transform: none;
+        opacity: 1;
+        padding: 0;
+        text-align: left;
     }
 
     /* A digitação não acontece no papel: imprime o texto completo do molde */

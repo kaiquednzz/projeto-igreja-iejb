@@ -1011,6 +1011,140 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     });
 })();
 
+// Links de âncora da navbar e dos botões da hero: rolagem com easing feita aqui, em vez de
+// depender do scroll-behavior do navegador (que sai "seco" em alguns aparelhos e distâncias
+// longas, como a hero alta). Duração cresce com a distância; tocar/rolar/teclar cancela.
+
+(function rolagemSuave() {
+    document.querySelectorAll('header a[href^="#"], .hero .buttons a[href^="#"]').forEach(link => {
+        link.addEventListener('click', e => {
+            const id = link.getAttribute('href').slice(1);
+            const alvo = id && document.getElementById(id);
+            if (!alvo || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            const de = window.scrollY;
+            const folga = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+            const para = Math.max(0, Math.min(alvo.getBoundingClientRect().top + de - folga,
+                document.documentElement.scrollHeight - window.innerHeight));
+            const duracao = Math.min(1300, 550 + Math.abs(para - de) * 0.08);
+            const inicio = performance.now();
+            let cancelado = false;
+            const cancelar = () => { cancelado = true; };
+            ['wheel', 'touchstart', 'keydown'].forEach(t => window.addEventListener(t, cancelar, { once: true, passive: true }));
+            const passo = agora => {
+                if (cancelado) return;
+                const t = Math.min((agora - inicio) / duracao, 1);
+                const ease = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+                window.scrollTo({ top: de + (para - de) * ease, behavior: 'instant' });
+                if (t < 1) requestAnimationFrame(passo);
+                else {
+                    history.pushState(null, '', `#${id}`);
+                    if (!alvo.hasAttribute('tabindex')) alvo.setAttribute('tabindex', '-1');
+                    alvo.focus({ preventScroll: true });
+                }
+            };
+            requestAnimationFrame(passo);
+        });
+    });
+})();
+
+// Hero imersiva: a hero fica presa (sticky) dentro do .hero-palco, que é alto, e a rolagem
+// vira --p (0 a 1). A foto começa na penumbra e uma luz a revela: segue o mouse (--luz-x/y),
+// e no toque anda com a rolagem. --luz-r é o raio da luz e abre até iluminar a sala toda.
+// --hx/--hy (-1 a 1) dão a profundidade: foto e texto se mexem em sentidos opostos.
+// O desenho fica no style.css; aqui só números. Sem JS (ou no modo leve) a hero é a foto
+// inteira e acesa. O laço de quadros para sozinho quando a luz alcança o alvo.
+
+(function heroImersiva() {
+    const palco = document.querySelector('.hero');
+    const hero = palco?.querySelector('.hero-palco');
+    if (!hero || !temObserver) return;
+
+    const leve = document.documentElement.classList.contains('leve');
+    const mouse = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const limite = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+    const atual = { x: 0.64, y: 0.5, r: 0, hx: 0, hy: 0 };
+    const alvo = { x: 0.64, y: 0.5, hx: 0, hy: 0 };
+    let p = 0;
+    let rodando = false;
+    let fase = '';
+
+    const raioAlvo = () => {
+        const w = window.innerWidth, h = window.innerHeight;
+        const base = Math.max(w, h) * 0.36;
+        const aberta = Math.hypot(w, h) * 1.1;
+        if (leve) return aberta;
+        const q = limite(p / 0.75);
+        return base + (1 - (1 - q) ** 3) * (aberta - base);
+    };
+
+    const desenhar = () => {
+        const w = window.innerWidth, h = window.innerHeight;
+        hero.style.setProperty('--luz-x', `${(atual.x * w).toFixed(1)}px`);
+        hero.style.setProperty('--luz-y', `${(atual.y * h).toFixed(1)}px`);
+        hero.style.setProperty('--luz-r', `${atual.r.toFixed(1)}px`);
+        hero.style.setProperty('--hx', atual.hx.toFixed(3));
+        hero.style.setProperty('--hy', atual.hy.toFixed(3));
+    };
+
+    const quadro = () => {
+        const r = raioAlvo();
+        const passo = (k, a, b) => { atual[k] += (b - atual[k]) * a; };
+        passo('x', 0.12, alvo.x); passo('y', 0.12, alvo.y);
+        passo('hx', 0.08, alvo.hx); passo('hy', 0.08, alvo.hy);
+        passo('r', 0.07, r);
+        desenhar();
+        const parado = Math.abs(atual.r - r) < 0.5 && Math.abs(atual.x - alvo.x) < 0.0005
+            && Math.abs(atual.y - alvo.y) < 0.0005 && Math.abs(atual.hx - alvo.hx) < 0.001
+            && Math.abs(atual.hy - alvo.hy) < 0.001;
+        rodando = !parado;
+        if (rodando) requestAnimationFrame(quadro);
+    };
+    const acordar = () => { if (!rodando) { rodando = true; requestAnimationFrame(quadro); } };
+
+    const rolagem = () => {
+        const percurso = Math.max(palco.offsetHeight - window.innerHeight, 1);
+        p = limite(-palco.getBoundingClientRect().top / percurso);
+        hero.style.setProperty('--p', p.toFixed(4));
+        // No toque não há cursor: a luz passeia pela sala enquanto a página rola
+        if (!mouse.matches) { alvo.x = 0.7 - p * 0.35; alvo.y = 0.52 - p * 0.08; }
+        const novaFase = p > 0.34 ? 'fora' : 'dentro';
+        if (novaFase !== fase) { fase = novaFase; hero.dataset.texto = fase; }
+        acordar();
+    };
+
+    let agendado = false;
+    window.addEventListener('scroll', () => {
+        if (agendado) return;
+        agendado = true;
+        requestAnimationFrame(() => { agendado = false; rolagem(); });
+    }, { passive: true });
+    window.addEventListener('resize', rolagem);
+
+    if (!leve && mouse.matches) {
+        hero.addEventListener('pointermove', e => {
+            if (e.pointerType === 'touch') return;
+            alvo.x = e.clientX / window.innerWidth;
+            alvo.y = e.clientY / window.innerHeight;
+            alvo.hx = alvo.x * 2 - 1;
+            alvo.hy = alvo.y * 2 - 1;
+            acordar();
+        });
+    }
+
+    // Tab num botão que já saiu de cena: volta ao começo para ele reaparecer
+    hero.addEventListener('focusin', e => {
+        if (fase === 'fora' && e.target.closest('.textos, .buttons')) {
+            window.scrollTo({ top: palco.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+        }
+    });
+
+    if (leve) atual.r = Math.hypot(window.innerWidth, window.innerHeight) * 1.1;
+    desenhar();
+    palco.classList.add('imersiva');
+    rolagem();
+})();
+
 // Plano B das animações ligadas à rolagem (Firefox e navegadores sem animation-timeline):
 // o CSS de @supports not (animation-timeline: view()) desenha tudo a partir de --p (0 a 1),
 // e aqui o --p de cada elemento é calculado pelo quanto ele já atravessou a tela.
@@ -1030,8 +1164,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     registrar('.fachada img', 0, 0.45);
     registrar('.brand h2 .palavra', 0.08, 0.55);
     registrar('.galeria, .depoimentos, .domingo', 0, 0.35);
-    const hero = document.querySelector('.hero');
-
     const quadro = () => {
         const vh = window.innerHeight;
         const caixas = alvos.map(a => a.el.getBoundingClientRect());
@@ -1043,10 +1175,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
             a.ultimo = p;
             a.el.style.setProperty('--p', p);
         });
-        if (hero) {
-            // Rolagem em "telas" (0 a 2): o CSS abre a porta, troca o véu e tira o texto com isso
-            hero.style.setProperty('--h', Math.min(window.scrollY / vh, 2).toFixed(3));
-        }
     };
 
     let agendado = false;
